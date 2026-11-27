@@ -9,6 +9,7 @@ async function refreshMe() {
   window.dispatchEvent(new Event('andrho:refresh-me'));
 }
 import { kitCard, wireKit } from './kit.js';
+import { loadWhatsAppBusiness, whatsappBusinessCard, wireWhatsAppBusiness } from './whatsapp_business.js';
 
 const formatQ = (n) => `Q${Number(n || 0).toLocaleString('en-US')}`;
 const SITE_STATUS = { offered: ['Reservado, sin construir', 'status-sugerida'], deploying: ['Publicándose', 'status-proceso'], live: ['En línea', 'status-terminada'] };
@@ -76,7 +77,7 @@ function siteCard(site, canEdit) {
 }
 
 const JOB = { erp: 'ERP (Odoo)', whatsapp: 'WhatsApp', website: 'Sitio web', meta: 'Facebook e Instagram' };
-const JOB_STATUS = { pendiente: ['En cola', 'status-sugerida'], en_proceso: ['En proceso', 'status-proceso'], listo: ['Listo', 'status-terminada'], esperando_vps: ['Preparando el servidor', 'status-proceso'], esperando_meta: ['Esperando a Meta', 'status-sugerida'], error: ['Se reintentará', 'status-rechazada'] };
+const JOB_STATUS = { pendiente: ['En cola', 'status-sugerida'], en_proceso: ['En proceso', 'status-proceso'], listo: ['Listo', 'status-terminada'], esperando_vps: ['Preparando el servidor', 'status-proceso'], esperando_meta: ['Esperando a Meta', 'status-sugerida'], esperando_cliente: ['Te toca conectarlo', 'status-sugerida'], error: ['Se reintentará', 'status-rechazada'] };
 
 function quotaLabel(quota) {
   if (!quota) return '';
@@ -140,7 +141,7 @@ function whatsappCard(wa) {
   if (!wa) return '';
   return `
     <div class="card" id="waCard">
-      <h2>Tu WhatsApp <span class="hint">habla con AndRho desde tu WhatsApp, con los permisos de tu rol</span></h2>
+      <h2>Tu WhatsApp personal <span class="hint">habla con AndRho desde tu WhatsApp, con los permisos de tu rol</span></h2>
       ${wa.linked ? `
         <p style="margin:0 0 12px">Vinculado: <span class="mono">${esc(wa.phone)}</span>${wa.verified_at ? ` · desde ${fmtDate(wa.verified_at)}` : ''}</p>
         <button type="button" class="danger-link" id="waUnlink">Desvincular</button>`
@@ -162,7 +163,7 @@ async function render(el) {
     andrhoApi('/account/site').catch(() => ({ site: null })),
     andrhoApi('/account/assets').catch(() => null)
   ]);
-  const wa = await andrhoApi('/account/me/whatsapp').catch(() => null);
+  const [wa, waBiz] = await Promise.all([andrhoApi('/account/me/whatsapp').catch(() => null), loadWhatsAppBusiness()]);
   const canManageTeam = roleAtLeast('admin');
   const isOwner = roleAtLeast('owner');
 
@@ -193,6 +194,8 @@ async function render(el) {
         </tbody>
       </table>
     </div>
+
+    ${whatsappBusinessCard(waBiz, roleAtLeast('admin'))}
 
     ${whatsappCard(wa)}
 
@@ -292,6 +295,7 @@ async function render(el) {
   };
 
   wireKit(el, kitData, () => render(el));
+  wireWhatsAppBusiness(el, () => render(el));
 
   const waLink = el.querySelector('#waLink');
   if (waLink) waLink.addEventListener('click', async () => {

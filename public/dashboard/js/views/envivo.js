@@ -124,9 +124,16 @@ export default {
           <span class="hint">Vas a necesitar una Página de Facebook (no un perfil personal ni un grupo).</span></li>`);
       }
     }
-    box.innerHTML = steps.length ? `<div class="card live-setup"><ol>${steps.join('')}</ol></div>`
+    // WhatsApp doesn't block selling (Messenger always works), so it's a
+    // suggestion, not a step: with the store's own number, buyers write
+    // to it and see its name.
+    const wa = s.whatsapp_connect
+      ? `<p class="hint live-page"><strong>Conecta tu WhatsApp</strong> para que tus compradores te escriban a tu número y vean tu nombre.
+          Sin él, AndRho les escribe solo por Messenger. <a href="#/configuracion">Conectarlo en Configuración</a></p>`
+      : s.whatsapp_own ? '<p class="hint live-page">WhatsApp: tus compradores te escriben a tu propio número.</p>' : '';
+    box.innerHTML = (steps.length ? `<div class="card live-setup"><ol>${steps.join('')}</ol></div>`
       : `<p class="hint live-page">Vendiendo con <strong>${esc(page.name)}</strong>${page.instagram ? ' · Instagram conectado' : ''}
-          ${roleAtLeast('admin') ? ' · <button type="button" class="link-btn" data-disconnect>Desconectar</button>' : ''}</p>`;
+          ${roleAtLeast('admin') ? ' · <button type="button" class="link-btn" data-disconnect>Desconectar</button>' : ''}</p>`) + wa;
     const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.addEventListener('click', fn); };
     on('[data-setup]', async (e) => {
       e.target.disabled = true; e.target.textContent = 'Activando… (unos minutos)';
@@ -463,8 +470,8 @@ export default {
           <label>Tu política de privacidad <input name="privacy_url" type="url" placeholder="https://…" value="${esc(s.privacy_url || '')}" ${dis}></label>
           <p class="hint" style="margin:-6px 0 0">Se enlaza al cerrar cada confirmación. El primer mensaje ya avisa que los datos se guardan solo para gestionar el pedido.</p>
           ${(session.account.features || {}).live_whatsapp && session.account.features.live_whatsapp.available ? `
-          <label class="live-check"><input type="checkbox" name="live_whatsapp" ${hasFeature('live_whatsapp') ? 'checked' : ''} ${dis}> Botón “Chatear por WhatsApp” (en prueba)</label>
-          <p class="hint" style="margin:-6px 0 0">En prueba usa el número de AndRho. Tu propio número llega cuando Meta apruebe a AndRho.</p>` : ''}
+          <label class="live-check"><input type="checkbox" name="live_whatsapp" ${hasFeature('live_whatsapp') ? 'checked' : ''} ${dis}> Botón “Chatear por WhatsApp”${(this.status || {}).whatsapp_own ? ' a tu número' : ' (en prueba)'}</label>
+          <p class="hint" style="margin:-6px 0 0">${(this.status || {}).whatsapp_own ? 'Tus compradores te escriben a tu WhatsApp y AndRho les confirma el pedido ahí, con tu nombre.' : 'En prueba usa el número de AndRho. Conecta tu WhatsApp en Configuración para usar el tuyo.'}</p>` : ''}
           ${admin ? '<button type="submit">Guardar</button>' : ''}
         </form>
         <form class="card invite-form" id="loyaltyForm">
