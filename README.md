@@ -236,6 +236,13 @@ Root `.env` (Express backend) — see `.env.example`:
 | `DATAFORSEO_BASE_URL` | Optional; `https://sandbox.dataforseo.com` for free fake data. |
 | `SEO_MAX_TRACKED_KEYWORDS` | Max keywords a site can track (default 100). |
 
+> **"WhatsApp de tu negocio"** (Configuración, `public/dashboard/js/views/whatsapp_business.js`)
+> loads Facebook's JavaScript SDK and opens Meta's Embedded Signup in a popup. The CSP in
+> `src/server.js` allows `connect.facebook.net` and `*.facebook.com`, and the
+> `Cross-Origin-Opener-Policy` is `same-origin-allow-popups`: with helmet's default
+> (`same-origin`) the popup can't talk back and the connection silently never finishes.
+> The dashboard's domain must also be in the Meta app's "Allowed domains" for the JavaScript SDK.
+
 `web/.env` (Vite build-time) — see `web/.env.example`:
 
 | Var | Purpose |

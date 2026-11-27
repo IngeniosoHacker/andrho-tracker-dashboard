@@ -77,17 +77,24 @@ if (ANDRHO_API_URL) {
 
 app.disable('x-powered-by');
 app.set('trust proxy', true);
+// Facebook's JavaScript SDK runs "Conectar mi WhatsApp" (Embedded Signup,
+// public/dashboard/js/views/whatsapp_business.js): its script, its frames
+// and its popup, which talks back with postMessage. The popup needs
+// same-origin-allow-popups (helmet's default same-origin cuts it off).
+const FACEBOOK = ['https://connect.facebook.net', 'https://www.facebook.com', 'https://web.facebook.com', 'https://*.facebook.com'];
 app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       defaultSrc: ["'self'"],
-      scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', TRACKER_ORIGIN],
+      scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', TRACKER_ORIGIN, 'https://connect.facebook.net'],
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-      imgSrc: ["'self'", 'data:', 'blob:'],
-      connectSrc: ["'self'", TRACKER_ORIGIN, ...(andrhoApiOrigin ? [andrhoApiOrigin] : [])]
+      imgSrc: ["'self'", 'data:', 'blob:', ...FACEBOOK],
+      frameSrc: ["'self'", ...FACEBOOK],
+      connectSrc: ["'self'", TRACKER_ORIGIN, ...(andrhoApiOrigin ? [andrhoApiOrigin] : []), ...FACEBOOK, 'https://graph.facebook.com']
     }
   },
+  crossOriginOpenerPolicy: { policy: 'same-origin-allow-popups' },
   crossOriginResourcePolicy: false
 }));
 app.use(cors({
