@@ -14,9 +14,9 @@ export const SITE = {
   url: 'https://andrho.com',
   name: 'AndRho',
   locale: 'es_GT',
-  title: 'AndRho: análisis de datos con IA para negocios de todo tipo y tamaño',
+  title: 'AndRho: administra tu negocio en Facebook e Instagram desde un solo lugar',
   description:
-    'Para negocios de todo tipo y tamaño, del emprendimiento a la empresa con varias sucursales. AndRho unifica tu ERP y tu marketing, los analiza con estadística y la IA te los traduce en decisiones claras.',
+    'Tu inventario, tus precios y tus clientes en tu ERP; tu página, Instagram, tu catálogo y tus lives como el canal. AndRho te sugiere qué publicar y cuándo, tú lo apruebas y AndRho lo hace.',
   ogImage: 'https://andrho.com/images/og/andrho-og.png',
   instagram: 'https://www.instagram.com/andrho.app/',
   instagramHandle: '@andrho.app',

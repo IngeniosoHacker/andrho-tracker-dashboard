@@ -13,7 +13,6 @@ import { setupErpButton } from './erpstatus.js';
 
 import inicio from './views/inicio.js';
 import web from './views/web.js';
-import social from './views/social.js';
 import inventario from './views/inventario.js';
 import clientes from './views/clientes.js';
 import prospectos from './views/prospectos.js';
@@ -25,10 +24,11 @@ import creators from './views/creators.js';
 import andrho from './views/andrho.js';
 import configuracion from './views/configuracion.js';
 import envivo from './views/envivo.js';
+import facebook from './views/facebook.js';
 import personal from './views/personal.js';
 import { setupLocate } from './locate.js';
 
-const VIEWS = { inicio, envivo, personal, web, social, inventario, clientes, prospectos, sucursales, usuarios, resumen, tokens, configuracion, creators, andrho };
+const VIEWS = { inicio, envivo, facebook, personal, web, inventario, clientes, prospectos, sucursales, usuarios, resumen, tokens, configuracion, creators, andrho };
 
 const els = {
   sidebar: document.getElementById('sidebar'),

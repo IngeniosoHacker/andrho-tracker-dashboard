@@ -32,7 +32,8 @@ export const NAV = [
   // Personal en obra (En órbita, Galaxy): staff by work site, by WhatsApp.
   { key: 'personal', label: 'Personal', section: 'personal', feature: 'workforce' },
   { key: 'web', label: 'Web', section: 'web' },
-  { key: 'social', label: 'Social', section: 'social' },
+  // Facebook e Instagram: the plan's Social capability (Plataforma and up).
+  { key: 'facebook', label: 'Facebook e Instagram', section: 'facebook', feature: 'facebook', icon: 'social' },
   { key: 'inventario', label: 'Inventario', section: 'inventario' },
   { key: 'clientes', label: 'Clientes', section: 'clientes' },
   { key: 'prospectos', label: 'Prospectos', section: 'prospectos' },
@@ -60,11 +61,11 @@ export function findNav(key) {
 // Profile.Sections). Sections the profile doesn't list keep their place
 // after the listed ones.
 export const SECTION_ORDER = {
-  servicios: ['inicio', 'prospectos', 'clientes', 'web', 'social', 'resumen', 'inventario', 'sucursales', 'usuarios'],
-  restaurantes: ['inicio', 'inventario', 'clientes', 'sucursales', 'web', 'social', 'resumen', 'prospectos', 'usuarios'],
-  ventas: ['inicio', 'inventario', 'clientes', 'web', 'social', 'sucursales', 'prospectos', 'resumen', 'usuarios', 'envivo'],
-  en_vivo: ['inicio', 'envivo', 'inventario', 'clientes', 'social', 'resumen', 'usuarios', 'web', 'sucursales', 'prospectos'],
-  construccion: ['inicio', 'personal', 'usuarios', 'inventario', 'resumen', 'sucursales', 'web', 'social', 'clientes', 'prospectos']
+  servicios: ['inicio', 'prospectos', 'clientes', 'web', 'facebook', 'resumen', 'inventario', 'sucursales', 'usuarios'],
+  restaurantes: ['inicio', 'inventario', 'clientes', 'sucursales', 'web', 'facebook', 'resumen', 'prospectos', 'usuarios'],
+  ventas: ['inicio', 'inventario', 'clientes', 'web', 'facebook', 'sucursales', 'prospectos', 'resumen', 'usuarios', 'envivo'],
+  en_vivo: ['inicio', 'envivo', 'inventario', 'clientes', 'facebook', 'resumen', 'usuarios', 'web', 'sucursales', 'prospectos'],
+  construccion: ['inicio', 'personal', 'usuarios', 'inventario', 'resumen', 'sucursales', 'web', 'facebook', 'clientes', 'prospectos']
 };
 
 export function orderedNav(businessType) {
