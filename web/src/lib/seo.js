@@ -25,6 +25,19 @@ export const SITE = {
   github: 'https://github.com/IngeniosoHacker/andrho',
 }
 
+// The business behind AndRho exactly as the SAT's RTU says (NIT 7600917,
+// establishment 4 "ANDRHO"): Meta checks the site's footer and legal pages
+// against it to verify the business. Only what the RTU makes public about the
+// establishment; never the owner's personal data (CUI, birth date, emails).
+export const LEGAL = {
+  owner: 'Jaime Muralles Santos',
+  nit: '7600917',
+  tradeName: 'AndRho',
+  address: 'Kilómetro 15.5 Carretera Antigua a San Pedro Ayampuc, 1-223, zona 0, Aldea El Pinalito, San Pedro Ayampuc, Guatemala',
+  phone: '+502 4007-1032',
+  phoneHref: 'tel:+50240071032',
+}
+
 export const FAQ = [
   {
     q: '¿Qué es AndRho?',
@@ -232,5 +245,9 @@ export function staticLandingHtml() {
     <h2>Contacto</h2>
     <p>WhatsApp: <a href="${SITE.whatsapp}">${esc(SITE.phone)}</a> · Instagram: <a href="${SITE.instagram}">${esc(SITE.instagramHandle)}</a></p>
   </section>
+<footer>
+    <p>${esc(LEGAL.tradeName)} es un establecimiento de ${esc(LEGAL.owner)} · NIT ${esc(LEGAL.nit)} · ${esc(LEGAL.address)} · Teléfono ${esc(LEGAL.phone)}</p>
+    <p><a href="/privacidad/">Política de privacidad</a> · <a href="/terminos/">Términos de servicio</a> · <a href="/eliminar-datos/">Eliminación de datos</a></p>
+  </footer>
 </main>`
 }
