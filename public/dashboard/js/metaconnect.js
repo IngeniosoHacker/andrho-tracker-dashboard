@@ -31,6 +31,10 @@ export async function renderMetaConnection(box, { onChange } = {}) {
         <button type="button" class="copy-btn" data-share>Compartir enlace</button></span>` : ''}
     </div>
     ${!c.meta_ready ? '<p class="hint">La conexión con Facebook se activa cuando Meta apruebe a AndRho.</p>' : ''}
+    ${c.connected && (c.pages || []).length > 1 ? `<p class="hint">${page ? 'AndRho publica en' : '<strong>Elige la página</strong> en la que AndRho publica:'}
+      ${(c.pages || []).map((p) => p.selected
+        ? `<span class="status-pill status-terminada">${esc(p.name)}</span>`
+        : (admin ? `<button type="button" class="copy-btn" data-page="${esc(p.id)}">${esc(p.name)}</button>` : `<span class="status-pill">${esc(p.name)}</span>`)).join(' ')}</p>` : ''}
     ${c.connected && missing.length ? `<p class="hint"><strong>Faltan permisos:</strong> ${missing.map((m) => esc(m.title)).join(', ')}. Reconecta y acéptalos para que AndRho pueda hacerlo.</p>` : ''}
     ${link ? `<p class="hint">Último enlace para conectar: ${esc(LINK[link.status] || link.status)}${link.status === 'valid' ? ` hasta el ${esc(fmtDate(new Date(link.expires_at)))}${link.opened ? ' · ya lo abrieron' : ''}` : ''}.
       ${admin && link.status === 'valid' ? '<button type="button" class="link-btn" data-revoke>Anularlo</button>' : ''}</p>` : ''}
@@ -39,6 +43,14 @@ export async function renderMetaConnection(box, { onChange } = {}) {
   on('[data-here]', async () => {
     try { const { url } = await andrhoApi('/social/meta/connect'); window.location = url; } catch (err) { alert(apiMsg(err)); }
   });
+  box.querySelectorAll('[data-page]').forEach((b) => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try {
+      await andrhoApi('/meta/page', { method: 'PUT', body: JSON.stringify({ page_id: b.dataset.page }) });
+      renderMetaConnection(box, { onChange });
+      if (onChange) onChange();
+    } catch (err) { alert(apiMsg(err)); b.disabled = false; }
+  }));
   on('[data-revoke]', async () => {
     if (!confirm('¿Anular el enlace? Quien lo tenga ya no podrá conectar tu Facebook.')) return;
     try { await andrhoApi('/meta/links', { method: 'DELETE' }); renderMetaConnection(box, { onChange }); } catch (err) { alert(apiMsg(err)); }
