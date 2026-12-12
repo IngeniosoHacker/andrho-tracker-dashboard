@@ -33,7 +33,9 @@ export const NAV = [
   { key: 'personal', label: 'Personal', section: 'personal', feature: 'workforce' },
   { key: 'web', label: 'Web', section: 'web' },
   // Facebook e Instagram: the plan's Social capability (Plataforma and up).
-  { key: 'facebook', label: 'Facebook e Instagram', section: 'facebook', feature: 'facebook', icon: 'social' },
+  // `upsell`: plans without it see it locked, with what it does and the plan
+  // that includes it.
+  { key: 'facebook', label: 'Facebook e Instagram', section: 'facebook', feature: 'facebook', upsell: true, icon: 'social' },
   { key: 'inventario', label: 'Inventario', section: 'inventario' },
   { key: 'clientes', label: 'Clientes', section: 'clientes' },
   { key: 'prospectos', label: 'Prospectos', section: 'prospectos' },

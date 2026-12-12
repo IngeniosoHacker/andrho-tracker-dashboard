@@ -39,6 +39,13 @@ export default {
 
   async render(el, { sub } = {}) {
     this.el = el;
+    if (!hasFeature('facebook')) {
+      // Base: locked, with what it does and the plan that includes it.
+      el.innerHTML = `<div class="card">${emptyState('Facebook e Instagram, desde el plan Plataforma',
+        'AndRho te dice qué publicar y cuándo, publica en tu página e Instagram cuando lo apruebas, mantiene tu catálogo de Meta al día con tu ERP, te prepara anuncios de Marketplace y te ayuda a vender en vivo.', '🔒')}
+        <p style="text-align:center"><a class="primary-btn" href="#/configuracion">Ver planes</a></p></div>`;
+      return;
+    }
     this.status = await andrhoApi('/social/status');
     const T = tabs();
     const start = T.some((t) => t.key === sub) ? sub : 'publicaciones';
@@ -77,7 +84,8 @@ export default {
       ${page ? `<div class="section-head"><div>${parts.join(' ')}</div>${connect}</div>`
         : `<p style="margin-top:0"><strong>Conecta tu página de Facebook.</strong> AndRho te sugiere qué publicar, cuándo y qué agregar a tu catálogo; tú apruebas cada publicación antes de que salga.</p>
            ${s.meta_ready ? connect : '<p class="hint">La conexión con Facebook se activa cuando Meta apruebe a AndRho.</p>'}`}
-      <p class="hint" style="margin-bottom:0">Las sugerencias están en el panel de AndRho, a la derecha: al aceptar una, AndRho la publica o la programa y queda registrada en tu ERP.</p>
+      <p class="hint" style="margin-bottom:0">Las sugerencias están en el panel de AndRho, a la derecha: al aceptar una, AndRho la publica o la programa y queda registrada en tu ERP.
+        ${s.posts_limit > 0 ? ` Te quedan <strong>${fmtNum(s.posts_left)} de ${fmtNum(s.posts_limit)}</strong> publicaciones este mes.` : ''}</p>
     </div>`;
     const b = box.querySelector('[data-connect]');
     if (b) b.addEventListener('click', async () => {
