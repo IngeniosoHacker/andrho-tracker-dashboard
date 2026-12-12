@@ -1,5 +1,5 @@
 import Logo from '../ui/Logo.jsx'
-import { FAQ, SITE } from '../../lib/seo.js'
+import { FAQ, LEGAL, SITE } from '../../lib/seo.js'
 import { INDUSTRIES, industryUrl } from '../../lib/industries.js'
 
 const LINK_GROUPS = [
@@ -27,6 +27,14 @@ const LINK_GROUPS = [
     links: [
       { label: 'Continuar', href: '/signup.html' },
       { label: 'Iniciar sesión', href: '/login.html' },
+    ],
+  },
+  {
+    heading: 'Legal',
+    links: [
+      { label: 'Política de privacidad', href: '/privacidad/' },
+      { label: 'Términos de servicio', href: '/terminos/' },
+      { label: 'Eliminación de datos', href: '/eliminar-datos/' },
     ],
   },
   {
@@ -64,7 +72,7 @@ export default function Footer() {
       </section>
 
       <div className="mx-auto max-w-7xl px-6 py-16 lg:px-10">
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr]">
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm text-white/55">
@@ -93,9 +101,16 @@ export default function Footer() {
           ))}
         </div>
 
-        <p className="mt-14 border-t border-white/10 pt-8 text-center text-xs text-white/35">
-          © 2026 AndRho. Creado por <span className="text-white/70">Ableitung Labs</span>.
-        </p>
+        <div className="mt-14 border-t border-white/10 pt-8 text-center text-xs leading-relaxed text-white/45">
+          <p>
+            {LEGAL.tradeName} es un establecimiento de <span className="text-white/70">{LEGAL.owner}</span> · NIT {LEGAL.nit}
+          </p>
+          <p>{LEGAL.address}</p>
+          <p>
+            Teléfono <a href={LEGAL.phoneHref} className="hover:text-white">{LEGAL.phone}</a>
+          </p>
+          <p className="mt-3 text-white/35">© 2026 AndRho. Creado por <span className="text-white/70">Ableitung Labs</span>.</p>
+        </div>
       </div>
     </footer>
   )

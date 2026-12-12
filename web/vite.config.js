@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import { fileURLToPath } from 'node:url'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { SITE, jsonLd, staticLandingHtml } from './src/lib/seo.js'
+import { SITE, LEGAL, jsonLd, staticLandingHtml } from './src/lib/seo.js'
 import { INDUSTRIES, findIndustry, industryHead, industryHtml } from './src/lib/industries.js'
 import { ARTICLES, articleHead, articleHtml, articlesIndexHead, articlesIndexHtml, findArticle } from './src/lib/articles.js'
 
@@ -37,6 +37,31 @@ function landingSeo() {
         `<script type="application/ld+json">${JSON.stringify(jsonLd()).replace(/</g, '\\u003c')}</script>`,
       ].join('\n')
       return html.replace('<!--seo:head-->', head).replace('<!--seo:body-->', staticLandingHtml())
+    },
+  }
+}
+
+// The legal pages (privacidad/, terminos/, eliminar-datos/): the business's
+// data from LEGAL (seo.js, as the RTU says) and their footer, so the footer
+// Meta checks reads the same everywhere.
+function legalPages() {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+  return {
+    name: 'andrho-legal-pages',
+    transformIndexHtml(html) {
+      if (!html.includes('__LEGAL_') && !html.includes('<!--legal:footer-->')) return html
+      const foot = `<footer class="legal-foot">
+<p>${esc(LEGAL.tradeName)} es un establecimiento de ${esc(LEGAL.owner)} · NIT ${esc(LEGAL.nit)}</p>
+<p>${esc(LEGAL.address)} · Teléfono <a href="${LEGAL.phoneHref}">${esc(LEGAL.phone)}</a></p>
+<p><a href="/privacidad/">Política de privacidad</a> · <a href="/terminos/">Términos de servicio</a> · <a href="/eliminar-datos/">Eliminación de datos</a></p>
+</footer>`
+      return html
+        .replaceAll('__LEGAL_OWNER__', esc(LEGAL.owner))
+        .replaceAll('__LEGAL_NIT__', esc(LEGAL.nit))
+        .replaceAll('__LEGAL_ADDRESS__', esc(LEGAL.address))
+        .replaceAll('__LEGAL_PHONE_HREF__', LEGAL.phoneHref)
+        .replaceAll('__LEGAL_PHONE__', esc(LEGAL.phone))
+        .replace('<!--legal:footer-->', foot)
     },
   }
 }
@@ -112,7 +137,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), trackerTag(env), landingSeo(), articlesSeo(), industriesSeo()],
+    plugins: [react(), tailwindcss(), trackerTag(env), landingSeo(), legalPages(), articlesSeo(), industriesSeo()],
     build: {
       rollupOptions: {
         input: {
@@ -122,6 +147,10 @@ export default defineConfig(({ mode }) => {
           acceptInvite: resolvePath('./accept-invite.html'),
           // Campaign/keyword traffic about selling through lives (founder/marketing.md).
           vendeEnVivo: resolvePath('./vende-en-vivo/index.html'),
+          // Legal pages Meta checks (App Review, business verification).
+          privacidad: resolvePath('./privacidad/index.html'),
+          terminos: resolvePath('./terminos/index.html'),
+          eliminarDatos: resolvePath('./eliminar-datos/index.html'),
           articles: resolvePath('./articulos/index.html'),
           'article-template': resolvePath('./articulos/plantilla.html'),
           // One page per business type: software-para/<slug>.html.
