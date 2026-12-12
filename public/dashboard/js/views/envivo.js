@@ -11,7 +11,7 @@ const TABS = [
   { key: 'organizar', label: 'Organizar' },
   { key: 'vivo', label: 'En vivo' },
   { key: 'historial', label: 'Historial' },
-  { key: 'tarjetas', label: 'Tarjetas de envío' },
+  { key: 'tarjetas', label: 'Envíos' },
   { key: 'personas', label: 'Clientes y prospectos' },
   { key: 'ajustes', label: 'Ajustes' }
 ];
@@ -35,7 +35,8 @@ const CLAIM_STATE = {
   expired: ['No respondió', 'status-rechazada'],
   failed: ['No se pudo escribir', 'status-rechazada']
 };
-const CARD_STATE = { data: 'Esperando datos', ready: 'Lista', printed: 'Impresa', delivered: 'Entregada' };
+// Read-only here: the staff prepares, prints and ships the cards in the ERP.
+const CARD_STATE = { data: 'Esperando datos', ready: 'Por preparar', printed: 'Lista', shipped: 'Enviada', delivered: 'Entregada' };
 
 const pill = (map, s) => { const [label, cls] = map[s] || [s, '']; return `<span class="status-pill ${cls}">${esc(label)}</span>`; };
 const apiMsg = (err) => (err.data && err.data.message) || err.message;
@@ -408,36 +409,28 @@ export default {
   },
 
   // --- Tarjetas -------------------------------------------------------------
+  // Only the state of each card: preparing, printing and shipping is the
+  // staff's work in the ERP (Venta en vivo → Tarjetas de envío).
   async cards(panel) {
     const { cards } = await andrhoApi('/live/cards');
+    const erpBtn = '<button type="button" class="primary-btn" data-erp>Preparar y enviar en el ERP</button>';
     if (!cards.length) {
-      panel.innerHTML = '<p class="empty-state">Cuando un comprador confirma por Messenger, aquí aparece su tarjeta de envío con sus datos.</p>';
+      panel.innerHTML = '<p class="empty-state">Cuando un comprador confirma por Messenger, aquí ves el estado de su envío. Tu personal lo prepara y lo despacha en el ERP.</p>';
       return;
     }
+    const count = (st) => cards.filter((c) => c.state === st).length;
     panel.innerHTML = `
+      <div class="kpi-grid">
+        ${['data', 'ready', 'printed', 'shipped', 'delivered'].map((st) => `<div class="kpi-card"><p class="kpi-label">${esc(CARD_STATE[st])}</p><p class="kpi-value">${fmtNum(count(st))}</p></div>`).join('')}
+      </div>
       <div class="card">
-        <div class="section-head"><p class="hint" style="margin:0">Se imprimen 4 tarjetas de 10 × 10 cm por hoja carta, con tu logo y “¡Gracias por tu compra, {nombre}!”. Cámbialo en Ajustes.</p>
-          ${roleAtLeast('editor') ? '<button type="button" class="primary-btn" data-print disabled>Imprimir seleccionadas</button>' : ''}</div>
-        <table><thead><tr><th><input type="checkbox" data-all aria-label="Todas"></th><th>Comprador</th><th>Teléfono</th><th>Dirección</th><th class="num">Artículos</th><th class="num">Total</th><th>Estado</th><th>Live</th></tr></thead><tbody>
-          ${cards.map((c) => `<tr><td><input type="checkbox" value="${c.id}" ${c.state === 'ready' ? 'checked' : ''}></td><td><strong>${esc(c.buyer)}</strong>${c.discount_pct ? ` <span class="status-pill status-terminada">-${c.discount_pct}%</span>` : ''}</td>
-            <td class="mono">${esc(c.phone)}</td><td>${esc([c.address, c.zone].filter(Boolean).join(', '))}</td><td class="num">${fmtNum(c.items)}</td><td class="num">${fmtMoney(c.total)}</td><td>${esc(CARD_STATE[c.state] || c.state)}</td><td class="hint">${esc(c.live)}</td></tr>`).join('')}
+        <div class="section-head"><p class="hint" style="margin:0">Tu personal imprime las tarjetas y marca cada envío en el ERP. Aquí solo ves cómo va cada uno.</p>${erpBtn}</div>
+        <table><thead><tr><th>Comprador</th><th class="num">Artículos</th><th class="num">Total</th><th>Estado</th><th>Live</th></tr></thead><tbody>
+          ${cards.map((c) => `<tr><td><strong>${esc(c.buyer)}</strong>${c.discount_pct ? ` <span class="status-pill status-terminada">-${c.discount_pct}%</span>` : ''}</td>
+            <td class="num">${fmtNum(c.items)}</td><td class="num">${fmtMoney(c.total)}</td><td>${esc(CARD_STATE[c.state] || c.state)}</td><td class="hint">${esc(c.live)}</td></tr>`).join('')}
         </tbody></table>
       </div>`;
-    const btn = panel.querySelector('[data-print]');
-    const boxes = () => [...panel.querySelectorAll('tbody input[type=checkbox]')];
-    const sync = () => { if (btn) btn.disabled = !boxes().some((b) => b.checked); };
-    panel.querySelector('[data-all]').addEventListener('change', (e) => { boxes().forEach((b) => { b.checked = e.target.checked; }); sync(); });
-    boxes().forEach((b) => b.addEventListener('change', sync));
-    sync();
-    if (btn) btn.addEventListener('click', async () => {
-      const ids = boxes().filter((b) => b.checked).map((b) => Number(b.value));
-      const w = window.open('', '_blank');
-      try {
-        const { url } = await andrhoApi('/live/cards/print', { method: 'POST', body: JSON.stringify({ card_ids: ids }) });
-        if (w) w.location = url; else window.location = url;
-        setTimeout(() => this.show('tarjetas'), 1500);
-      } catch (err) { if (w) w.close(); alert(apiMsg(err)); }
-    });
+    panel.querySelector('[data-erp]').addEventListener('click', () => openERP('/odoo/action-andrho_live_sale.action_live_card'));
   },
 
   // --- Ajustes --------------------------------------------------------------
