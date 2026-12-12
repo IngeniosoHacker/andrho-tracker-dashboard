@@ -1535,6 +1535,7 @@ function DoneCard({ done, name, email, className }) {
             {erp?.status === 'listo' && (
               <p role="status" className="mt-5 rounded-xl bg-[var(--mint)]/30 px-4 py-3 text-sm font-semibold">Tu ERP ya está listo. Entra a tu panel.</p>
             )}
+            <ConnectFacebookStep />
             {done.checkout?.quote && (
               <p className="mt-4 text-sm text-[var(--color-muted)]">
                 Tu plan: {formatQ(done.checkout.quote.total)} al mes
@@ -1584,6 +1585,50 @@ function DoneCard({ done, name, email, className }) {
         </div>
       </div>
     </article>
+  )
+}
+
+// Optional "Conecta tu Facebook" at the end of the signup (Phase 3): it
+// makes a single-use link (andrho-api POST /meta/links, via signup) and
+// opens it, so the explanation of each permission is the same as the
+// link's. It can be skipped; on a plan without Facebook the API answers
+// 403 and the step hides itself.
+function ConnectFacebookStep() {
+  const [state, setState] = useState('offer') // offer | busy | skipped | unavailable
+  const [msg, setMsg] = useState('')
+  if (state === 'skipped' || state === 'unavailable') {
+    return state === 'skipped' ? null : msg ? <p className="mt-5 text-sm text-[var(--color-muted)]">{msg}</p> : null
+  }
+  const connect = async () => {
+    setState('busy')
+    try {
+      const res = await fetch(`${API_URL}/meta/links`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem(TOKEN_KEYS.access)}` },
+        body: JSON.stringify({ via: 'signup' }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (res.ok && data.url) { window.location = data.url; return }
+      setMsg(res.status === 403 ? '' : (data.message || 'Puedes conectar tu Facebook después, desde tu panel.'))
+      setState('unavailable')
+    } catch {
+      setMsg('Puedes conectar tu Facebook después, desde tu panel.')
+      setState('unavailable')
+    }
+  }
+  return (
+    <div className="mt-6 rounded-xl border border-[var(--window-teal)]/40 bg-white/70 px-4 py-4">
+      <p className="font-semibold">Conecta tu Facebook <span className="font-normal text-[var(--color-muted)]">(opcional)</span></p>
+      <p className="mt-1 text-sm text-[var(--color-muted)]">
+        Tu página, tu Instagram y tu catálogo en un paso. AndRho te sugiere qué publicar y solo publica lo que apruebas.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-3">
+        <button type="button" className="btn-solid !h-10" onClick={connect} disabled={state === 'busy'}>
+          {state === 'busy' ? 'Abriendo…' : 'Conectar Facebook'}
+        </button>
+        <button type="button" className="btn-outline !h-10" onClick={() => setState('skipped')}>Ahora no</button>
+      </div>
+    </div>
   )
 }
 

@@ -2,6 +2,7 @@ import TextType from '../ui/TextType.jsx'
 import MagnetButton from '../ui/MagnetButton.jsx'
 import ScrambleLogo from '../ui/ScrambleLogo.jsx'
 import { seg } from '../../lib/motion.js'
+import { LANDING_FACEBOOK } from '../../lib/seo.js'
 
 
 
@@ -37,18 +38,24 @@ export default function Hero({ morph: t, titleRef, wordRefs }) {
           <span ref={titleRef} aria-hidden="true" className="inline-block whitespace-nowrap" style={{ visibility: moving ? 'hidden' : 'visible' }}>
             <ScrambleLogo paused={moving} />
           </span>
-          <span className="sr-only">AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño</span>
+          <span className="sr-only">
+            {LANDING_FACEBOOK
+              ? 'AndRho: administra tu negocio en Facebook e Instagram desde un solo lugar'
+              : 'AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño'}
+          </span>
         </h1>
 
         <p style={rest} className="mt-10 font-display text-3xl font-semibold tracking-tight text-[var(--color-ink)] sm:text-4xl">
-          Conecta y entiende tu negocio
+          {LANDING_FACEBOOK ? 'Administra tu negocio en Facebook desde un solo lugar' : 'Conecta y entiende tu negocio'}
         </p>
 
         {/* Opacity only (no translate): the bold words' in-flow position is
             the measured start point of their flight into the navbar. */}
         <p style={{ opacity: rest.opacity }} className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-[var(--color-ink-soft)]">
-          AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos
-          estadísticos y, con inteligencia artificial, te lo traduce en decisiones — no en más pestañas. Así que {word('relajate', 'relájate')}: con {word('precios', 'precios')} claros,
+          {LANDING_FACEBOOK
+            ? 'Tu inventario, tus precios y tus clientes viven en tu ERP; tu página, Instagram, tu catálogo y tus lives son el canal. AndRho te dice qué publicar y cuándo, tú lo apruebas y AndRho lo hace.'
+            : 'AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones — no en más pestañas.'}{' '}
+          Así que {word('relajate', 'relájate')}: con {word('precios', 'precios')} claros,
           la plataforma se {word('adapta', 'adapta')} a tu operación.
         </p>
 

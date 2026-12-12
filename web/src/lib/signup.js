@@ -123,6 +123,7 @@ export const JOB_STATUS = {
   listo: 'Listo',
   esperando_vps: 'Preparando el servidor',
   esperando_meta: 'Esperando a Meta',
+  esperando_cliente: 'Te toca conectarlo',
   error: 'Se reintentará',
 }
 

@@ -393,7 +393,9 @@ export const STEPS = [
       a.socialNetworks.includes('ninguna')
         ? 'No pasa nada: las creamos desde AndRho.'
         : a.socialNetworks.length
-          ? 'Las vinculamos a tu cuenta de AndRho para medirlas junto a tus ventas.'
+          ? a.socialNetworks.some((n) => n === 'facebook' || n === 'instagram')
+            ? 'Desde AndRho publicas y programas en Facebook e Instagram, con tu catálogo al día según tu inventario.'
+            : 'Las vinculamos a tu cuenta de AndRho para medirlas junto a tus ventas.'
           : '',
     ...field('socialNetworks'),
     valid: (a) => a.socialNetworks.length > 0,

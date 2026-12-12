@@ -24,6 +24,8 @@ tables (`seo_settings`, `seo_keywords`, `seo_keyword_metrics`,
 WebTracker migrates.
 this is bassically the final product interface
 
+> Mapa de todo el ecosistema (oferta, planes, repositorios, infraestructura, flujos de registro, ERP, sitios y venta en vivo): [`docs/ecosistema.md`](docs/ecosistema.md).
+
 ---
 
 ## 1. Access model: real accounts, one site_id per account
