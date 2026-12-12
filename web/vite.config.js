@@ -122,6 +122,8 @@ export default defineConfig(({ mode }) => {
           acceptInvite: resolvePath('./accept-invite.html'),
           // Campaign/keyword traffic about selling through lives (founder/marketing.md).
           vendeEnVivo: resolvePath('./vende-en-vivo/index.html'),
+          // "Conectar Meta": the single-use link to connect Facebook (andrho-api meta_connect.go).
+          conectarMeta: resolvePath('./conectar/meta/index.html'),
           articles: resolvePath('./articulos/index.html'),
           'article-template': resolvePath('./articulos/plantilla.html'),
           // One page per business type: software-para/<slug>.html.

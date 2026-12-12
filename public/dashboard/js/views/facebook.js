@@ -6,6 +6,7 @@
 import {
   andrhoApi, esc, fmtMoney, fmtNum, fmtDate, tabStrip, wireTabs, setSubRoute, roleAtLeast, emptyState, hasFeature
 } from '../core.js';
+import { renderMetaConnection } from '../metaconnect.js';
 
 const apiMsg = (err) => (err.data && err.data.message) || err.message;
 
@@ -71,26 +72,13 @@ export default {
     const s = this.status;
     const box = this.el.querySelector('#fbSetup');
     const page = (s.pages || []).find((p) => p.selected);
-    const parts = [];
-    if (page) {
-      parts.push(`<span class="status-pill status-terminada">Página: ${esc(page.name)}</span>`);
-      parts.push(page.instagram ? '<span class="status-pill status-terminada">Instagram conectado</span>'
-        : '<span class="status-pill status-proceso" title="Liga tu cuenta profesional de Instagram a tu página en Meta Business Suite">Sin Instagram</span>');
-      parts.push(s.catalog ? '<span class="status-pill status-terminada">Catálogo listo</span>' : '<span class="status-pill">Catálogo: se crea al aceptar la primera sugerencia</span>');
-    }
-    const connect = s.meta_ready && roleAtLeast('admin')
-      ? `<button type="button" class="${page ? 'copy-btn' : 'primary-btn'}" data-connect>${page ? 'Reconectar' : 'Conectar Facebook'}</button>` : '';
     box.innerHTML = `<div class="card">
-      ${page ? `<div class="section-head"><div>${parts.join(' ')}</div>${connect}</div>`
-        : `<p style="margin-top:0"><strong>Conecta tu página de Facebook.</strong> AndRho te sugiere qué publicar, cuándo y qué agregar a tu catálogo; tú apruebas cada publicación antes de que salga.</p>
-           ${s.meta_ready ? connect : '<p class="hint">La conexión con Facebook se activa cuando Meta apruebe a AndRho.</p>'}`}
+      <div data-meta></div>
+      ${page ? `<p class="hint">${s.catalog ? '<span class="status-pill status-terminada">Catálogo listo</span>' : '<span class="status-pill">Catálogo: se crea al aceptar la primera sugerencia</span>'}</p>` : ''}
       <p class="hint" style="margin-bottom:0">Las sugerencias están en el panel de AndRho, a la derecha: al aceptar una, AndRho la publica o la programa y queda registrada en tu ERP.
         ${s.posts_limit > 0 ? ` Te quedan <strong>${fmtNum(s.posts_left)} de ${fmtNum(s.posts_limit)}</strong> publicaciones este mes.` : ''}</p>
     </div>`;
-    const b = box.querySelector('[data-connect]');
-    if (b) b.addEventListener('click', async () => {
-      try { const { url } = await andrhoApi('/social/meta/connect'); window.location = url; } catch (err) { alert(apiMsg(err)); }
-    });
+    renderMetaConnection(box.querySelector('[data-meta]'));
   },
 
   async show(tab) {
