@@ -10,13 +10,23 @@
 // (TodoEnUnaCuenta.jsx) and the Creators glossary (Creators.jsx) read their
 // copy from here too, so the schema and the static copy always match what's
 // on the page.
+// The landing's message. VITE_LANDING=facebook (set only on the dev service
+// until the owner approves it for andrho.com) shows "Administra tu negocio en
+// Facebook…"; unset keeps the approved one. Read from import.meta.env in the
+// app and from process.env when vite.config.js imports this file.
+const ENV = (typeof import.meta !== 'undefined' && import.meta.env) || (typeof process !== 'undefined' && process.env) || {}
+export const LANDING_FACEBOOK = ENV.VITE_LANDING === 'facebook'
+
 export const SITE = {
   url: 'https://andrho.com',
   name: 'AndRho',
   locale: 'es_GT',
-  title: 'AndRho: administra tu negocio en Facebook e Instagram desde un solo lugar',
-  description:
-    'Tu inventario, tus precios y tus clientes en tu ERP; tu página, Instagram, tu catálogo y tus lives como el canal. AndRho te sugiere qué publicar y cuándo, tú lo apruebas y AndRho lo hace.',
+  title: LANDING_FACEBOOK
+    ? 'AndRho: administra tu negocio en Facebook e Instagram desde un solo lugar'
+    : 'AndRho: análisis de datos con IA para negocios de todo tipo y tamaño',
+  description: LANDING_FACEBOOK
+    ? 'Tu inventario, tus precios y tus clientes en tu ERP; tu página, Instagram, tu catálogo y tus lives como el canal. AndRho te sugiere qué publicar y cuándo, tú lo apruebas y AndRho lo hace.'
+    : 'Para negocios de todo tipo y tamaño, del emprendimiento a la empresa con varias sucursales. AndRho unifica tu ERP y tu marketing, los analiza con estadística y la IA te los traduce en decisiones claras.',
   ogImage: 'https://andrho.com/images/og/andrho-og.png',
   instagram: 'https://www.instagram.com/andrho.app/',
   instagramHandle: '@andrho.app',
