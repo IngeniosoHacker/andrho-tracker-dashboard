@@ -1,7 +1,7 @@
-import { BoxesIcon, ChipIcon, GlobeIcon, MegaphoneIcon } from '../ui/icons.jsx'
-import { SERVICES } from '../../lib/seo.js'
+import { BoxesIcon, ChipIcon, GlobeIcon, LiveIcon, MegaphoneIcon } from '../ui/icons.jsx'
+import { LANDING_FACEBOOK, SERVICES } from '../../lib/seo.js'
 
-const ICONS = { web: GlobeIcon, redes: MegaphoneIcon, erp: BoxesIcon, hardware: ChipIcon }
+const ICONS = { web: GlobeIcon, redes: MegaphoneIcon, erp: BoxesIcon, hardware: ChipIcon, vivo: LiveIcon }
 // One accent per card so the grid reads as four different things.
 const ACCENTS = ['#4fb39b', '#8b5cf6', '#3b82f6', '#f59e0b']
 
@@ -10,13 +10,14 @@ const ACCENTS = ['#4fb39b', '#8b5cf6', '#3b82f6', '#f59e0b']
 export default function TodoEnUnaCuenta() {
   return (
     <div className="p-6 sm:p-10 md:p-12">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Una cuenta, todo tu negocio</p>
+      <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">{LANDING_FACEBOOK ? 'Una cuenta, todas tus ventas' : 'Una cuenta, todo tu negocio'}</p>
       <h2 id="todo-en-una-cuenta-title" className="mt-4 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
         Crea tu cuenta. <span className="text-[var(--window-teal)]">Del resto</span> nos encargamos.
       </h2>
       <p className="mt-5 max-w-2xl text-base leading-snug sm:text-lg text-[var(--color-ink-soft)] lg:text-xl">
-        AndRho no es solo un panel: también construimos y operamos las piezas que tu negocio necesita, con
-        Creators verificados y conectado a tus datos desde el día uno.
+        {LANDING_FACEBOOK
+          ? 'Tus publicaciones, tus lives y tu inventario trabajan juntos. Y si también quieres tu sitio web, lo construimos.'
+          : 'AndRho no es solo un panel: también construimos y operamos las piezas que tu negocio necesita, con Creators verificados y conectado a tus datos desde el día uno.'}
       </p>
 
       <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-4">

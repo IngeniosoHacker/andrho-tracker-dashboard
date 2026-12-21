@@ -1,5 +1,5 @@
 import Logo from './components/ui/Logo.jsx'
-import { FAQ, SERVICES, SITE } from './lib/seo.js'
+import { FAQ, LANDING_FACEBOOK, SERVICES, SITE } from './lib/seo.js'
 import { completedForm } from './lib/visitor.js'
 
 // The landing for a visitor who comes back without having signed up
@@ -98,9 +98,9 @@ export default function ShortLanding() {
             Qué es AndRho
           </h2>
           <p className="mt-3 leading-relaxed text-[var(--color-ink-soft)]">
-            Un centro de control para negocios de cualquier tipo y tamaño: junta los datos de tu ERP y tu marketing, los analiza con modelos estadísticos y
-            la inteligencia artificial te explica en lenguaje claro qué está pasando y qué conviene hacer. Nada se ejecuta sin
-            tu aprobación.
+            {LANDING_FACEBOOK
+              ? 'Un centro de control para vender por redes: aparta y confirma los pedidos de tus lives, te sugiere qué publicar en Facebook e Instagram y mantiene tu inventario al día. Nada se publica sin tu aprobación.'
+              : 'Un centro de control para negocios de cualquier tipo y tamaño: junta los datos de tu ERP y tu marketing, los analiza con modelos estadísticos y la inteligencia artificial te explica en lenguaje claro qué está pasando y qué conviene hacer. Nada se ejecuta sin tu aprobación.'}
           </p>
         </section>
 

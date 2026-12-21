@@ -1,6 +1,8 @@
+import { LANDING_FACEBOOK, STEPS_REDES } from '../../lib/seo.js'
+
 // Window view (group "relájate") — the target of Relájate's "Cómo funciona"
 // button.
-const STEPS = [
+const STEPS_GENERAL = [
   {
     title: 'Unifica',
     body: 'Juntamos los datos de tu ERP y de tu marketing — ventas, inventario, sitio web, campañas — en un solo lugar.',
@@ -14,6 +16,8 @@ const STEPS = [
     body: 'La inteligencia artificial traduce esos resultados a lenguaje claro: qué se vende, qué falta y qué conviene hacer.',
   },
 ]
+
+const STEPS = LANDING_FACEBOOK ? STEPS_REDES : STEPS_GENERAL
 
 export default function ComoFunciona() {
   return (
