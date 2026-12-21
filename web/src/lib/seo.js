@@ -11,8 +11,10 @@
 // copy from here too, so the schema and the static copy always match what's
 // on the page.
 // The landing's message. VITE_LANDING=facebook (set only on the dev service
-// until the owner approves it for andrho.com) shows "Administra tu negocio en
-// Facebook…"; unset keeps the approved one. Read from import.meta.env in the
+// until the owner approves it for andrho.com) is the temporary rebrand about
+// selling on social media: posts, marketing and live sales. It changes copy
+// only, here and in the sections that read LANDING_FACEBOOK; unset keeps the
+// approved landing, so ending the campaign is removing the variable. Read from import.meta.env in the
 // app and from process.env when vite.config.js imports this file.
 const ENV = (typeof import.meta !== 'undefined' && import.meta.env) || (typeof process !== 'undefined' && process.env) || {}
 export const LANDING_FACEBOOK = ENV.VITE_LANDING === 'facebook'
@@ -22,10 +24,10 @@ export const SITE = {
   name: 'AndRho',
   locale: 'es_GT',
   title: LANDING_FACEBOOK
-    ? 'AndRho: administra tu negocio en Facebook e Instagram desde un solo lugar'
+    ? 'AndRho: vende por Facebook e Instagram, con tus lives, publicaciones e inventario en un solo lugar'
     : 'AndRho: análisis de datos con IA para negocios de todo tipo y tamaño',
   description: LANDING_FACEBOOK
-    ? 'Tu inventario, tus precios y tus clientes en tu ERP; tu página, Instagram, tu catálogo y tus lives como el canal. AndRho te sugiere qué publicar y cuándo, tú lo apruebas y AndRho lo hace.'
+    ? 'Para negocios que venden por redes en Guatemala. AndRho aparta y confirma los pedidos de tus lives, te sugiere qué publicar y cuándo, publica lo que apruebas y mantiene tu inventario al día.'
     : 'Para negocios de todo tipo y tamaño, del emprendimiento a la empresa con varias sucursales. AndRho unifica tu ERP y tu marketing, los analiza con estadística y la IA te los traduce en decisiones claras.',
   ogImage: 'https://andrho.com/images/og/andrho-og.png',
   instagram: 'https://www.instagram.com/andrho.app/',
@@ -48,7 +50,7 @@ export const LEGAL = {
   phoneHref: 'tel:+50240071032',
 }
 
-export const FAQ = [
+const FAQ_GENERAL = [
   {
     q: '¿Qué es AndRho?',
     a: 'AndRho es una plataforma de análisis de datos que se adapta a negocios de cualquier tipo y tamaño, desde quien vende por redes hasta empresas con varias sucursales o varias empresas. Unifica la información de las distintas áreas de tu empresa — principalmente el ERP y el marketing —, la analiza de forma constante con modelos estadísticos y matemáticos, y usa inteligencia artificial para interpretar los resultados y explicártelos en lenguaje claro.',
@@ -83,13 +85,47 @@ export const FAQ = [
   },
 ]
 
+// The rebrand's own questions, before the general ones. What isn't live yet
+// (Meta's approval) or isn't possible (Marketplace) says so.
+const FAQ_REDES = [
+  {
+    q: '¿Qué hace AndRho por mis ventas en redes?',
+    a: 'Tres cosas, conectadas a tu inventario. En tus lives, aparta el artículo para quien comenta primero, lo confirma por Messenger y arma la tarjeta de envío. En tu marketing, te sugiere qué producto publicar, qué día y en qué formato, y lo publica en tu página de Facebook y en Instagram cuando lo apruebas. Y mantiene tu catálogo de Meta con los productos de tu ERP.',
+  },
+  {
+    q: '¿AndRho publica sin preguntarme?',
+    a: 'No. Ves el texto exacto y las fotos antes de aprobar, y nada sale en tu página ni en tu Instagram sin tu visto bueno.',
+  },
+  {
+    q: '¿Qué necesito para conectar mis redes?',
+    a: 'Una página de Facebook que administres; no sirve un perfil personal ni un grupo. Para publicar en Instagram, una cuenta profesional ligada a esa página. Entras con tu Facebook, eliges tu página y listo. La conexión se abre a todos los negocios cuando Meta apruebe a AndRho.',
+  },
+  {
+    q: '¿También vende en vivo por Instagram o publica en Marketplace?',
+    a: 'Las ventas en vivo empiezan con Facebook; Instagram viene después. Meta no permite publicar en Marketplace de forma automática, así que AndRho te deja cada anuncio listo para copiar y pegar.',
+  },
+  {
+    q: '¿Qué plan necesito para vender por redes?',
+    a: 'Plataforma o uno superior: ahí empiezan Facebook e Instagram y la venta en vivo. El plan Base no los incluye. AndRho no cobra comisión por venta.',
+  },
+]
+
+export const FAQ = LANDING_FACEBOOK ? [...FAQ_REDES, ...FAQ_GENERAL] : FAQ_GENERAL
+
+// How it works, in three steps (ComoFunciona.jsx and the static copy).
+export const STEPS_REDES = [
+  { title: 'Conecta', body: 'Entras con tu Facebook y eliges tu página. Tus productos, precios y existencias viven en tu inventario de AndRho.' },
+  { title: 'Publica', body: 'AndRho te sugiere qué producto publicar, qué día y en qué formato. Lo apruebas y sale en tu página y en Instagram.' },
+  { title: 'Vende en vivo', body: 'El primer comentario aparta, el comprador confirma por Messenger y tú terminas el live con los envíos listos.' },
+]
+
 // Business activities cycled in the "Relájate" window ("Encárgate de …").
 // The last one is the joke.
 export const ACTIVITIES = ['vender', 'construir', 'cocinar', 'diseñar', 'enseñar', 'atender a tus clientes', '¿estafar?']
 
 // The monitoring → execution flow (IaConCriterio.jsx). `who` = who does the
 // step; the AI only owns one of them.
-export const FLOW = [
+const FLOW_GENERAL = [
   { title: 'Monitorea', who: 'Modelos', body: 'Revisamos tu ERP, tu sitio y tus redes de forma constante.' },
   { title: 'Analiza', who: 'Modelos', body: 'Estadística real: tendencias, demanda, precios e inventario.' },
   { title: 'Sugiere', who: 'IA', body: 'La IA traduce el resultado en una propuesta clara.' },
@@ -97,8 +133,18 @@ export const FLOW = [
   { title: 'Ejecuta', who: 'Creators', body: 'Diseñadores y programadores reales lo hacen a tiempo.' },
 ]
 
+const FLOW_REDES = [
+  { title: 'Monitorea', who: 'Modelos', body: 'Revisamos tu inventario y cómo responde tu público en redes.' },
+  { title: 'Analiza', who: 'Modelos', body: 'Qué producto se mueve, qué día y qué formato te funciona mejor.' },
+  { title: 'Sugiere', who: 'IA', body: 'La IA escribe la propuesta: producto, texto, fecha y canal.' },
+  { title: 'Aceptas', who: 'Tú', body: 'Ves el texto exacto. Nada se publica sin tu visto bueno.' },
+  { title: 'Publica', who: 'AndRho', body: 'Sale en tu página y en Instagram, ahora o a la hora programada.' },
+]
+
+export const FLOW = LANDING_FACEBOOK ? FLOW_REDES : FLOW_GENERAL
+
 // What one AndRho account covers besides the panel (TodoEnUnaCuenta.jsx).
-export const SERVICES = [
+const SERVICES_GENERAL = [
   {
     id: 'web',
     title: 'Sitio web',
@@ -124,6 +170,31 @@ export const SERVICES = [
     tags: ['POS', 'Escáneres', 'Sensores'],
   },
 ]
+
+// Same ids (TodoEnUnaCuenta.jsx picks the icon by id), social selling first.
+const SERVICES_REDES = [
+  {
+    id: 'redes',
+    title: 'Marketing en redes',
+    body: 'Sugerencias de qué publicar y cuándo, publicación en Facebook e Instagram y métricas de lo que funciona.',
+    tags: ['Publicaciones', 'Catálogo', 'Métricas'],
+  },
+  {
+    id: 'vivo',
+    title: 'Venta en vivo',
+    body: 'Aparta con el primer comentario, confirma por Messenger y arma las tarjetas de envío de tu live.',
+    tags: ['Facebook Live', 'Messenger', 'Envíos'],
+  },
+  {
+    id: 'erp',
+    title: 'Inventario y ERP',
+    body: 'Productos, existencias, clientes y facturación en Odoo, conectados a tus redes y a tu panel.',
+    tags: ['Inventario', 'Facturación', 'CRM'],
+  },
+  SERVICES_GENERAL[0],
+]
+
+export const SERVICES = LANDING_FACEBOOK ? SERVICES_REDES : SERVICES_GENERAL
 
 // Small glossary under the Creators timeline (Creators.jsx).
 export const CREATOR_TERMS = [
@@ -203,20 +274,20 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 export function staticLandingHtml() {
   return `
 <main class="seo-fallback">
-  <h1>AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño</h1>
-  <p>Conecta y entiende tu negocio. AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones, no en más pestañas. Así que relájate: la plataforma se adapta a tu operación, sea un emprendimiento o una empresa con varias sucursales.</p>
+  <h1>${LANDING_FACEBOOK ? esc(SITE.title) : 'AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño'}</h1>
+  <p>${LANDING_FACEBOOK ? `Vende por redes sin perder pedidos. ${esc(SITE.description)}` : 'Conecta y entiende tu negocio. AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones, no en más pestañas. Así que relájate: la plataforma se adapta a tu operación, sea un emprendimiento o una empresa con varias sucursales.'}</p>
   <p>AndRho está en beta abierta. <a href="/signup.html">Continuar</a> · <a href="/#progreso">Avance en vivo</a> · <a href="/articulos/">Artículos</a></p>
   <section>
-    <h2>Relájate: vende en vivo por Facebook e Instagram</h2>
+    <h2>${LANDING_FACEBOOK ? 'Relájate: vende en vivo por Facebook' : 'Relájate: vende en vivo por Facebook e Instagram'}</h2>
     <p>Tú haces el live. AndRho aparta con el primer comentario, confirma por Messenger y arma tus envíos. <a href="/vende-en-vivo/">Vende en vivo con AndRho</a></p>
   </section>
   <section>
     <h2>Cómo funciona AndRho</h2>
     <ol>
-      <li><strong>Unifica:</strong> juntamos los datos de tu ERP y de tu marketing (ventas, inventario, sitio web, campañas) en un solo lugar.</li>
+${LANDING_FACEBOOK ? STEPS_REDES.map((x) => `      <li><strong>${esc(x.title)}:</strong> ${esc(x.body)}</li>\n`).join('') : `      <li><strong>Unifica:</strong> juntamos los datos de tu ERP y de tu marketing (ventas, inventario, sitio web, campañas) en un solo lugar.</li>
       <li><strong>Analiza:</strong> modelos estadísticos y matemáticos revisan tus datos de forma constante para encontrar tendencias, patrones y alertas.</li>
       <li><strong>Entiende:</strong> la inteligencia artificial traduce esos resultados a lenguaje claro: qué se vende, qué falta y qué conviene hacer.</li>
-    </ol>
+`}    </ol>
   </section>
   <section>
     <h2>IA con criterio, no a lo loco</h2>
@@ -226,11 +297,11 @@ export function staticLandingHtml() {
     </ol>
   </section>
   <section>
-    <h2>Software que se adapta a tu operación</h2>
-    <p>Sincronizar la vida real con el sistema a veces es imposible. Por eso AndRho se adapta a cómo ya trabaja tu negocio, en lugar de obligarte a cambiar.</p>
+    <h2>${LANDING_FACEBOOK ? 'Se adapta a cómo vendes' : 'Software que se adapta a tu operación'}</h2>
+    <p>${LANDING_FACEBOOK ? 'El cuaderno, los mensajes y el inventario casi nunca cuadran. AndRho une tus redes con tu inventario y se adapta a tu forma de vender.' : 'Sincronizar la vida real con el sistema a veces es imposible. Por eso AndRho se adapta a cómo ya trabaja tu negocio, en lugar de obligarte a cambiar.'}</p>
   </section>
   <section>
-    <h2>Una cuenta, todo tu negocio</h2>
+    <h2>${LANDING_FACEBOOK ? 'Una cuenta, todas tus ventas' : 'Una cuenta, todo tu negocio'}</h2>
     <p>Además del panel, con tu cuenta de AndRho construimos y operamos las piezas que tu negocio necesita:</p>
     <ul>
       ${SERVICES.map((s) => `<li><strong>${esc(s.title)}:</strong> ${esc(s.body)}</li>`).join('\n      ')}

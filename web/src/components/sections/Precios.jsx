@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LANDING_FACEBOOK } from '../../lib/seo.js'
 import { HIGHLIGHT, SITE_KINDS, includedSiteRank, money, siteOptionsFor, usePricing } from '../../lib/pricing.js'
 
 // How many of a plan's "includes" a closed card lists (the rest: "+N más").
@@ -14,15 +15,19 @@ export default function Precios() {
   const { plans, site_levels: sites } = usePricing()
   const [open, setOpen] = useState(null)
   const openPlan = plans.find((p) => p.id === open)
+  // The rebrand leads with the first plan that sells on social media (Base
+  // doesn't); if the prices don't say which, it's the usual heading.
+  const redes = LANDING_FACEBOOK ? plans.find((p) => p.capabilities?.live_sale) : null
   const toggle = (id) => setOpen((cur) => (cur === id ? null : id))
 
   return (
     <div className="p-5 sm:p-8 md:p-10 lg:px-12 lg:py-8">
       <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Precios claros, en quetzales</p>
       <h2 id="precios-title" className="mt-3 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-5xl xl:text-6xl">
-        Desde <span className="text-[var(--window-teal)]">{money(plans[0].price)}</span> al mes.
+        {redes ? 'Vende por redes desde' : 'Desde'} <span className="text-[var(--window-teal)]">{money((redes ?? plans[0]).price)}</span> al mes.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-snug text-[var(--color-ink-soft)] sm:text-lg">
+        {redes && `Facebook, Instagram y venta en vivo vienen desde ${redes.name}, sin comisión por venta. `}
         Toca un plan para ver todo lo que trae y qué sitio web te toca. Al registrarte te decimos cuál puedes sostener.
       </p>
       <FelNote plans={plans} />

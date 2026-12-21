@@ -1,4 +1,5 @@
 import BoardingIllustration from '../ui/BoardingIllustration.jsx'
+import { LANDING_FACEBOOK } from '../../lib/seo.js'
 
 // Window view, the "la nave" group — the call to continue (signup). Not in sections.pdf: built in the same
 // language as the two windows before it (big heading, short copy, black
@@ -14,8 +15,9 @@ export default function LaNave() {
           Que no te deje <span className="text-[var(--window-teal)]">la nave</span>
         </h2>
         <p className="mt-5 max-w-lg text-lg leading-snug sm:text-xl lg:text-2xl">
-          Estamos por despegar. Cuéntanos de tu negocio, elige tu paquete y sube a bordo: es gratis mientras
-          dure la beta.
+          {LANDING_FACEBOOK
+            ? 'Tu próximo live puede terminar con los pedidos listos. Cuéntanos qué vendes y sube a bordo: es gratis mientras dure la beta.'
+            : 'Estamos por despegar. Cuéntanos de tu negocio, elige tu paquete y sube a bordo: es gratis mientras dure la beta.'}
         </p>
         <div className="mt-8 flex max-w-sm flex-col gap-3 sm:mt-10">
           <a href="/signup.html" className="btn-solid">

@@ -1,4 +1,4 @@
-import { FLOW } from '../../lib/seo.js'
+import { FLOW, LANDING_FACEBOOK } from '../../lib/seo.js'
 
 // Who does each step of the flow — the point of the scene is that AI is one
 // step out of five, not the whole product.
@@ -7,6 +7,7 @@ const WHO_STYLE = {
   IA: 'bg-[#8b5cf6]/30 text-[#ddd6fe]',
   Tú: 'bg-white text-[var(--color-ink)]',
   Creators: 'bg-[var(--window-teal)] text-white',
+  AndRho: 'bg-[var(--window-teal)] text-white',
 }
 
 // Small facts under the flow — mostly decoration, but each one is a real
@@ -29,8 +30,9 @@ export default function IaConCriterio() {
           IA con criterio, <span className="text-[var(--mint)]">no a lo loco.</span>
         </h2>
         <p className="mt-5 max-w-2xl text-base leading-snug text-white/65 sm:text-lg lg:text-xl">
-          La IA no adivina tus números ni decide por ti. Cada paso lo hace quien mejor lo sabe hacer: los modelos
-          calculan, la IA traduce, tú decides y personas reales ejecutan.
+          {LANDING_FACEBOOK
+            ? 'La IA no publica por su cuenta. Los modelos miran qué se vende y qué responde tu público, la IA escribe la propuesta, tú la apruebas y AndRho la publica.'
+            : 'La IA no adivina tus números ni decide por ti. Cada paso lo hace quien mejor lo sabe hacer: los modelos calculan, la IA traduce, tú decides y personas reales ejecutan.'}
         </p>
 
         <ol className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-10 lg:grid-cols-5 lg:gap-4">
