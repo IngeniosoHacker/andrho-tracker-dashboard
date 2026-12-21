@@ -102,6 +102,14 @@ const FAQ_REDES = [
     a: 'Una página de Facebook que administres; no sirve un perfil personal ni un grupo. Para publicar en Instagram, una cuenta profesional ligada a esa página. Entras con tu Facebook, eliges tu página y listo. La conexión se abre a todos los negocios cuando Meta apruebe a AndRho.',
   },
   {
+    q: '¿Cómo funcionan los pedidos por WhatsApp?',
+    a: 'Armas una venta con tus productos y sus opciones: tamaño, sabor, extras. Su enlace va en tu publicación; quien lo toca abre un chat con tu número y completa el pedido con botones, sin instalar nada. Al confirmar, la venta entra a tu ERP. Sirve para menús de restaurante y productos que se personalizan. El pago lo recibes tú, como lo haces hoy.',
+  },
+  {
+    q: '¿Funciona con TikTok?',
+    a: 'Sí, con el enlace de WhatsApp en tu perfil. TikTok no deja que otras apps lean los comentarios de un live, así que ahí AndRho no aparta por comentario.',
+  },
+  {
     q: '¿También vende en vivo por Instagram o publica en Marketplace?',
     a: 'Las ventas en vivo empiezan con Facebook; Instagram viene después. Meta no permite publicar en Marketplace de forma automática, así que AndRho te deja cada anuncio listo para copiar y pegar.',
   },
@@ -182,9 +190,9 @@ const SERVICES_REDES = [
   },
   {
     id: 'vivo',
-    title: 'Venta en vivo',
-    body: 'Aparta con el primer comentario, confirma por Messenger y arma las tarjetas de envío de tu live.',
-    tags: ['Facebook Live', 'Messenger', 'Envíos'],
+    title: 'Lives y WhatsApp',
+    body: 'Aparta en tu live de Facebook y toma pedidos con opciones en tu WhatsApp, desde cualquier publicación.',
+    tags: ['Lives', 'Pedidos', 'Envíos'],
   },
   {
     id: 'erp',
@@ -279,10 +287,14 @@ export function staticLandingHtml() {
   <p>Conecta y entiende tu negocio. AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones, no en más pestañas. Así que relájate: la plataforma se adapta a tu operación, sea un emprendimiento o una empresa con varias sucursales.</p>
   <p>AndRho está en beta abierta. <a href="/signup.html">Continuar</a> · <a href="/#progreso">Avance en vivo</a> · <a href="/articulos/">Artículos</a></p>
   <section>
-    <h2>${LANDING_FACEBOOK ? 'Relájate: vende en vivo por Facebook' : 'Relájate: vende en vivo por Facebook e Instagram'}</h2>
+    <h2>${LANDING_FACEBOOK ? 'Relájate: vende en vivo por Facebook y toma pedidos por WhatsApp' : 'Relájate: vende en vivo por Facebook e Instagram'}</h2>
     <p>Tú haces el live. AndRho aparta con el primer comentario, confirma por Messenger y arma tus envíos. <a href="/vende-en-vivo/">Vende en vivo con AndRho</a></p>
   </section>
-  <section>
+${LANDING_FACEBOOK ? `  <section>
+    <h2>Del video al pedido: TikTok y WhatsApp</h2>
+    <p>Pon tu enlace en el perfil o en tu publicación. Tu cliente elige tamaño, sabor y extras tocando opciones en el chat, y el pedido entra a tu inventario. TikTok no deja que otras apps lean los comentarios de un live; por eso ahí los pedidos llegan por WhatsApp.</p>
+  </section>
+` : ''}  <section>
     <h2>Cómo funciona AndRho</h2>
     <ol>
 ${LANDING_FACEBOOK ? STEPS_REDES.map((x) => `      <li><strong>${esc(x.title)}:</strong> ${esc(x.body)}</li>\n`).join('') : `      <li><strong>Unifica:</strong> juntamos los datos de tu ERP y de tu marketing (ventas, inventario, sitio web, campañas) en un solo lugar.</li>

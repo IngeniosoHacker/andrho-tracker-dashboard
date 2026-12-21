@@ -8,6 +8,8 @@ import Adapta from '../sections/Adapta.jsx'
 import TodoEnUnaCuenta from '../sections/TodoEnUnaCuenta.jsx'
 import LaNave from '../sections/LaNave.jsx'
 import Precios from '../sections/Precios.jsx'
+import VentaFacebook from '../sections/VentaFacebook.jsx'
+import VentaTikTok from '../sections/VentaTikTok.jsx'
 import ScrambleLogo from '../ui/ScrambleLogo.jsx'
 import { BareScene, DesktopWindow } from './WindowFrame.jsx'
 import { MORPH_LENGTH, NAV_LINKS, STAGE_LENGTH, WINDOWS } from '../../lib/landing.js'
@@ -17,6 +19,8 @@ const HERO_WORDS = NAV_LINKS.filter((l) => l.fromHero)
 
 const WINDOW_CONTENT = {
   relajate: Relajate,
+  'venta-facebook': VentaFacebook,
+  'venta-tiktok': VentaTikTok,
   'como-funciona': ComoFunciona,
   precios: Precios,
   'ia-con-criterio': IaConCriterio,
