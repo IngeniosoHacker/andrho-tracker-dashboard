@@ -31,6 +31,21 @@ export const brand = {
   emailSignature: `${BRAND_DIR}/firma-juampa.png`,
 }
 
+// The social-selling landing (VITE_LANDING=facebook). Drawn by
+// scripts/redes-svg.py: flat Corporate Memphis in space, no background, only
+// the site's palette.
+const REDES_DIR = '/images/redes'
+
+export const redes = {
+  conecta: `${REDES_DIR}/conecta.svg`,
+  publica: `${REDES_DIR}/publica.svg`,
+  enVivo: `${REDES_DIR}/en-vivo.svg`,
+  adapta: `${REDES_DIR}/adapta.svg`,
+  nave: `${REDES_DIR}/nave.svg`,
+  orbita: `${REDES_DIR}/orbita.svg`,
+  aprueba: `${REDES_DIR}/aprueba.svg`,
+}
+
 export const logo = {
   mark: '/images/logo/andrho-mark.png',
 }

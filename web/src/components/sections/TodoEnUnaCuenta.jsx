@@ -1,4 +1,5 @@
 import { BoxesIcon, ChipIcon, GlobeIcon, LiveIcon, MegaphoneIcon } from '../ui/icons.jsx'
+import { redes } from '../../lib/assets.js'
 import { LANDING_FACEBOOK, SERVICES } from '../../lib/seo.js'
 
 const ICONS = { web: GlobeIcon, redes: MegaphoneIcon, erp: BoxesIcon, hardware: ChipIcon, vivo: LiveIcon }
@@ -10,6 +11,9 @@ const ACCENTS = ['#4fb39b', '#8b5cf6', '#3b82f6', '#f59e0b']
 export default function TodoEnUnaCuenta() {
   return (
     <div className="p-6 sm:p-10 md:p-12">
+      {LANDING_FACEBOOK && (
+        <img src={redes.orbita} alt="" width="420" height="220" draggable="false" className="float-right ml-6 hidden h-[min(15rem,28svh)] w-auto lg:block" />
+      )}
       <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">{LANDING_FACEBOOK ? 'Una cuenta, todas tus ventas' : 'Una cuenta, todo tu negocio'}</p>
       <h2 id="todo-en-una-cuenta-title" className="mt-4 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
         Crea tu cuenta. <span className="text-[var(--window-teal)]">Del resto</span> nos encargamos.
@@ -20,7 +24,7 @@ export default function TodoEnUnaCuenta() {
           : 'AndRho no es solo un panel: también construimos y operamos las piezas que tu negocio necesita, con Creators verificados y conectado a tus datos desde el día uno.'}
       </p>
 
-      <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-4">
+      <ul className="clear-both mt-8 grid gap-3 sm:grid-cols-2 lg:mt-10 lg:grid-cols-4 lg:gap-4">
         {SERVICES.map((service, i) => {
           const Icon = ICONS[service.id]
           return (

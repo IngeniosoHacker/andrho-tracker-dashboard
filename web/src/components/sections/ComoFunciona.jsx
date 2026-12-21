@@ -1,3 +1,4 @@
+import { redes } from '../../lib/assets.js'
 import { LANDING_FACEBOOK, STEPS_REDES } from '../../lib/seo.js'
 
 // Window view (group "relájate") — the target of Relájate's "Cómo funciona"
@@ -32,8 +33,11 @@ export default function ComoFunciona() {
 
       <ol className="mt-8 grid gap-4 sm:mt-10 md:grid-cols-3 md:gap-6">
         {STEPS.map((step, i) => (
-          <li key={step.title} className="rounded-2xl bg-white/70 p-6 lg:p-8">
-            <span className="font-mono text-sm font-bold text-[var(--window-teal)]">0{i + 1}</span>
+          <li key={step.title} className={`relative rounded-2xl bg-white/70 p-6 ${step.art ? 'lg:px-8' : 'lg:p-8'}`}>
+            {step.art && (
+              <img src={redes[step.art]} alt="" width="320" height="220" draggable="false" className="mx-auto mb-3 h-32 w-auto md:h-[min(8.5rem,15svh)]" />
+            )}
+            <span className={`font-mono text-sm font-bold text-[var(--window-teal)] ${step.art ? 'absolute top-5 left-6 lg:left-8' : ''}`}>0{i + 1}</span>
             <h3 className="mt-3 text-2xl font-extrabold tracking-tight lg:text-3xl">{step.title}</h3>
             <p className="mt-2 leading-snug text-[var(--color-ink-soft)] lg:text-lg">{step.body}</p>
           </li>
