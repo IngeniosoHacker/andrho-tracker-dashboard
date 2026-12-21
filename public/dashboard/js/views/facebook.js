@@ -7,6 +7,7 @@ import {
   andrhoApi, esc, fmtMoney, fmtNum, fmtDate, tabStrip, wireTabs, setSubRoute, roleAtLeast, emptyState, hasFeature
 } from '../core.js';
 import { renderMetaConnection } from '../metaconnect.js';
+import { renderPedidos } from './pedidos.js';
 
 const apiMsg = (err) => (err.data && err.data.message) || err.message;
 
@@ -25,6 +26,7 @@ const when = (s) => { const d = odooDate(s); return d ? fmtDate(d) : '—'; };
 function tabs() {
   const t = [
     { key: 'publicaciones', label: 'Publicaciones' },
+    { key: 'pedidos', label: 'Pedidos por WhatsApp' },
     { key: 'marketplace', label: 'Marketplace' },
     { key: 'catalogo', label: 'Catálogo' },
     { key: 'metricas', label: 'Métricas' }
@@ -87,6 +89,7 @@ export default {
     panel.innerHTML = '<p class="loading-state">cargando…</p>';
     try {
       if (tab === 'marketplace') await this.marketplace(panel);
+      else if (tab === 'pedidos') await renderPedidos(panel);
       else if (tab === 'catalogo') await this.catalog(panel);
       else if (tab === 'metricas') await this.metrics(panel);
       else if (tab === 'envivo') this.live(panel);

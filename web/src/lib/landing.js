@@ -1,3 +1,5 @@
+import { LANDING_FACEBOOK } from './seo.js'
+
 // Timeline + navigation map for the landing page.
 //
 // The landing is one long "stage" (see Stage.jsx) pinned to the viewport while
@@ -20,7 +22,7 @@
 // on top of the glass (the astronaut's black-and-white art needs it).
 export const MORPH_LENGTH = 0.6
 
-export const WINDOWS = [
+const BASE_WINDOWS = [
   { id: 'relajate', fadeIn: [0.5, 0.8], fadeOut: [1.5, 1.65], anchor: 0.9 },
   { id: 'como-funciona', nav: 'relajate', fadeIn: [1.65, 1.8], fadeOut: [2.45, 2.6], anchor: 1.9 },
   // Pricing is the third window, ~15% into the page: most visitors never
@@ -31,7 +33,27 @@ export const WINDOWS = [
   { id: 'todo-en-una-cuenta', nav: 'adapta', fadeIn: [5.85, 6.0], fadeOut: [6.65, 6.8], anchor: 6.1 },
   { id: 'nave', fadeIn: [6.8, 6.95], anchor: 7.05 },
 ]
-export const STAGE_LENGTH = 7.55
+const BASE_LENGTH = 7.55
+
+// The social-selling landing (VITE_LANDING=facebook) opens two more windows
+// after "relájate": lives on Facebook and, below it, TikTok. Everything
+// after them moves down by what they take.
+const REDES_WINDOWS = [
+  { id: 'venta-facebook', nav: 'relajate', framed: true, fadeIn: [1.65, 1.8], fadeOut: [2.45, 2.6], anchor: 1.9 },
+  { id: 'venta-tiktok', nav: 'relajate', framed: true, fadeIn: [2.6, 2.75], fadeOut: [3.4, 3.55], anchor: 2.85 },
+]
+const REDES_SHIFT = 1.9
+const later = (w) => ({
+  ...w,
+  fadeIn: w.fadeIn.map((x) => x + REDES_SHIFT),
+  ...(w.fadeOut && { fadeOut: w.fadeOut.map((x) => x + REDES_SHIFT) }),
+  anchor: w.anchor + REDES_SHIFT,
+})
+
+export const WINDOWS = LANDING_FACEBOOK
+  ? [BASE_WINDOWS[0], ...REDES_WINDOWS, ...BASE_WINDOWS.slice(1).map(later)]
+  : BASE_WINDOWS
+export const STAGE_LENGTH = LANDING_FACEBOOK ? BASE_LENGTH + REDES_SHIFT : BASE_LENGTH
 
 // Creators timeline (Creators.jsx): its own pinned section after the stage.
 // The first CREATORS_TRACK viewport-heights of scroll slide the horizontal
