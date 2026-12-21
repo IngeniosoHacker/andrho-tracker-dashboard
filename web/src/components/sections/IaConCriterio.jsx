@@ -1,3 +1,4 @@
+import { redes } from '../../lib/assets.js'
 import { FLOW, LANDING_FACEBOOK } from '../../lib/seo.js'
 
 // Who does each step of the flow — the point of the scene is that AI is one
@@ -25,6 +26,9 @@ export default function IaConCriterio() {
   return (
     <div className="flex min-h-full flex-col">
       <div className="mx-auto my-auto w-full max-w-[83rem] px-6 py-8 sm:px-10 md:px-12">
+        {LANDING_FACEBOOK && (
+          <img src={redes.aprueba} alt="" width="420" height="220" draggable="false" className="float-right ml-6 hidden h-[min(15rem,28svh)] w-auto lg:block" />
+        )}
         <p className="font-mono text-xs tracking-[0.25em] text-[var(--mint)] uppercase">Inteligencia artificial, con criterio</p>
         <h2 id="ia-con-criterio-title" className="mt-4 max-w-4xl font-display text-4xl leading-[0.95] font-bold tracking-tight sm:text-6xl lg:text-7xl">
           IA con criterio, <span className="text-[var(--mint)]">no a lo loco.</span>
@@ -35,7 +39,7 @@ export default function IaConCriterio() {
             : 'La IA no adivina tus números ni decide por ti. Cada paso lo hace quien mejor lo sabe hacer: los modelos calculan, la IA traduce, tú decides y personas reales ejecutan.'}
         </p>
 
-        <ol className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:mt-10 lg:grid-cols-5 lg:gap-4">
+        <ol className="mt-8 grid grid-cols-2 gap-3 clear-both sm:grid-cols-3 lg:mt-10 lg:grid-cols-5 lg:gap-4">
           {FLOW.map((step, i) => {
             const last = i === FLOW.length - 1
             return (

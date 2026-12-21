@@ -1,4 +1,5 @@
 import BoardingIllustration from '../ui/BoardingIllustration.jsx'
+import { redes } from '../../lib/assets.js'
 import { LANDING_FACEBOOK } from '../../lib/seo.js'
 
 // Window view, the "la nave" group — the call to continue (signup). Not in sections.pdf: built in the same
@@ -28,7 +29,18 @@ export default function LaNave() {
           </a>
         </div>
       </div>
-      <BoardingIllustration className="mx-auto max-h-[24svh] w-auto md:max-h-[64svh] md:w-full md:max-w-full md:object-contain" />
+      {LANDING_FACEBOOK ? (
+        <img
+          src={redes.nave}
+          alt="Un platillo sube con su rayo cajas de pedidos mientras un T-rex lo graba con su teléfono"
+          width="480"
+          height="400"
+          draggable="false"
+          className="mx-auto max-h-[28svh] w-auto md:max-h-[64svh] md:w-full md:max-w-full md:object-contain"
+        />
+      ) : (
+        <BoardingIllustration className="mx-auto max-h-[24svh] w-auto md:max-h-[64svh] md:w-full md:max-w-full md:object-contain" />
+      )}
     </div>
   )
 }

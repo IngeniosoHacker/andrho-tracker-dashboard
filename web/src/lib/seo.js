@@ -12,8 +12,9 @@
 // on the page.
 // The landing's message. VITE_LANDING=facebook (set only on the dev service
 // until the owner approves it for andrho.com) is the temporary rebrand about
-// selling on social media: posts, marketing and live sales. It changes copy
-// only, here and in the sections that read LANDING_FACEBOOK; unset keeps the
+// selling on social media: posts, marketing and live sales. It never
+// touches the hero (Hero.jsx): that one doesn't change. It changes copy and
+// illustrations, here and in the sections that read LANDING_FACEBOOK; unset keeps the
 // approved landing, so ending the campaign is removing the variable. Read from import.meta.env in the
 // app and from process.env when vite.config.js imports this file.
 const ENV = (typeof import.meta !== 'undefined' && import.meta.env) || (typeof process !== 'undefined' && process.env) || {}
@@ -114,9 +115,9 @@ export const FAQ = LANDING_FACEBOOK ? [...FAQ_REDES, ...FAQ_GENERAL] : FAQ_GENER
 
 // How it works, in three steps (ComoFunciona.jsx and the static copy).
 export const STEPS_REDES = [
-  { title: 'Conecta', body: 'Entras con tu Facebook y eliges tu página. Tus productos, precios y existencias viven en tu inventario de AndRho.' },
-  { title: 'Publica', body: 'AndRho te sugiere qué producto publicar, qué día y en qué formato. Lo apruebas y sale en tu página y en Instagram.' },
-  { title: 'Vende en vivo', body: 'El primer comentario aparta, el comprador confirma por Messenger y tú terminas el live con los envíos listos.' },
+  { title: 'Conecta', art: 'conecta', body: 'Entras con tu Facebook y eliges tu página. Tus productos, precios y existencias viven en tu inventario de AndRho.' },
+  { title: 'Publica', art: 'publica', body: 'AndRho te sugiere qué producto publicar, qué día y en qué formato. Lo apruebas y sale en tu página y en Instagram.' },
+  { title: 'Vende en vivo', art: 'enVivo', body: 'El primer comentario aparta, el comprador confirma por Messenger y tú terminas el live con los envíos listos.' },
 ]
 
 // Business activities cycled in the "Relájate" window ("Encárgate de …").
@@ -274,8 +275,8 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 export function staticLandingHtml() {
   return `
 <main class="seo-fallback">
-  <h1>${LANDING_FACEBOOK ? esc(SITE.title) : 'AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño'}</h1>
-  <p>${LANDING_FACEBOOK ? `Vende por redes sin perder pedidos. ${esc(SITE.description)}` : 'Conecta y entiende tu negocio. AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones, no en más pestañas. Así que relájate: la plataforma se adapta a tu operación, sea un emprendimiento o una empresa con varias sucursales.'}</p>
+  <h1>AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño</h1>
+  <p>Conecta y entiende tu negocio. AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones, no en más pestañas. Así que relájate: la plataforma se adapta a tu operación, sea un emprendimiento o una empresa con varias sucursales.</p>
   <p>AndRho está en beta abierta. <a href="/signup.html">Continuar</a> · <a href="/#progreso">Avance en vivo</a> · <a href="/articulos/">Artículos</a></p>
   <section>
     <h2>${LANDING_FACEBOOK ? 'Relájate: vende en vivo por Facebook' : 'Relájate: vende en vivo por Facebook e Instagram'}</h2>

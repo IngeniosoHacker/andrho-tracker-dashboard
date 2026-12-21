@@ -1,4 +1,4 @@
-import { brand } from '../../lib/assets.js'
+import { brand, redes } from '../../lib/assets.js'
 import { LANDING_FACEBOOK } from '../../lib/seo.js'
 
 // Window view, opens the "adapta" group (from sections.pdf, page 2).
@@ -6,8 +6,8 @@ export default function Adapta() {
   return (
     <div className="grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[1fr_1.1fr] md:gap-12 md:p-14 lg:p-16">
       <img
-        src={brand.astronautPuzzle}
-        alt="Un astronauta abrumado rodeado de piezas que no encajan"
+        src={LANDING_FACEBOOK ? redes.adapta : brand.astronautPuzzle}
+        alt={LANDING_FACEBOOK ? 'Un astronauta hace malabares con un cuaderno, mensajes, una blusa y cajas de envío' : 'Un astronauta abrumado rodeado de piezas que no encajan'}
         width="420"
         height="400"
         loading="lazy"
