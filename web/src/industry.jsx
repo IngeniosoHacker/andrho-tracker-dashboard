@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { recordVisit } from './lib/visitor.js'
 import SiteHeader from './components/landing/SiteHeader.jsx'
+import MobileHeader from './components/landing/MobileHeader.jsx'
 import PixelStarfield from './components/ui/PixelStarfield.jsx'
 import Footer from './components/sections/Footer.jsx'
 import SurveyArt from './components/survey/SurveyArt.jsx'
@@ -22,8 +23,9 @@ function IndustryPage({ i }) {
   return (
     <div className="min-h-screen">
       <PixelStarfield mix={1} />
-      <SiteHeader base="/" />
-      <main className="relative z-10 px-3 pb-20 pt-[124px] sm:px-6 md:pt-[100px]">
+      <MobileHeader base="/" className="md:hidden" />
+      <div className="hidden md:block"><SiteHeader base="/" /></div>
+      <main className="relative z-10 px-3 pb-20 pt-4 sm:px-6 md:pt-[100px]">
         <article className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/15 bg-[var(--window-bg)] text-[var(--color-ink)] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]">
           <header className="grid items-center gap-6 bg-white/45 p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] lg:p-14">
             <div>

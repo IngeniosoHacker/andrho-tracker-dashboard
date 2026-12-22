@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import SiteHeader from './components/landing/SiteHeader.jsx'
+import MobileHeader from './components/landing/MobileHeader.jsx'
 import PixelStarfield from './components/ui/PixelStarfield.jsx'
 import SurveyArt from './components/survey/SurveyArt.jsx'
 import QuestionControls from './components/survey/QuestionControls.jsx'
@@ -677,8 +678,9 @@ function SignupPage() {
   return (
     <div className="fixed inset-0 overflow-hidden">
       <PixelStarfield mix={1} />
-      <SiteHeader base="/" />
-      <main className="absolute inset-0 px-3 pb-[96px] pt-[124px] sm:px-6 md:pt-[96px]">
+      <MobileHeader base="/" className="md:hidden" />
+      <div className="hidden md:block"><SiteHeader base="/" /></div>
+      <main className="absolute inset-0 px-3 pb-[96px] pt-[76px] sm:px-6 md:pt-[96px]">
         <div className="relative mx-auto h-full max-w-[83rem]">
           {!showingMessage && <DeckStack />}
           {!showingMessage &&
