@@ -214,7 +214,7 @@ export default function QuestionControls({ step, answers, setAnswers, onSubmitKe
       return (
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Nombre" required>
-            <TextInput required autoComplete="name" value={answers.name} onChange={set('name')} onKeyDown={enter} placeholder="Ana López" maxLength={120} />
+            <TextInput required autoComplete="name" value={answers.name} onChange={set('name')} onKeyDown={enter} placeholder="Tu nombre y apellido" maxLength={120} />
           </Field>
           <Field label="Empresa" required>
             <TextInput
