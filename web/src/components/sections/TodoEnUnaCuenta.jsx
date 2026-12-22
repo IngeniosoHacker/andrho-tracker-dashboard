@@ -3,6 +3,9 @@ import { redes } from '../../lib/assets.js'
 import { LANDING_FACEBOOK, SERVICES } from '../../lib/seo.js'
 
 const ICONS = { web: GlobeIcon, redes: MegaphoneIcon, erp: BoxesIcon, hardware: ChipIcon, vivo: LiveIcon }
+// Everything else the social-selling landing offers, in one line.
+const EXTRAS = ['Catálogo de Meta', 'Marketplace asistido', 'Tarjetas de envío', 'Factura FEL', 'Métricas de tus redes', 'Clientes frecuentes', 'Creators para tus fotos']
+
 // One accent per card so the grid reads as four different things.
 const ACCENTS = ['#4fb39b', '#8b5cf6', '#3b82f6', '#f59e0b']
 
@@ -48,6 +51,15 @@ export default function TodoEnUnaCuenta() {
           )
         })}
       </ul>
+
+      {LANDING_FACEBOOK && (
+        <p className="mt-5 hidden flex-wrap items-center gap-2 text-sm sm:flex">
+          <span className="font-semibold text-[var(--color-ink-soft)]">Y además:</span>
+          {EXTRAS.map((x) => (
+            <span key={x} className="rounded-full border border-[var(--window-line)] px-2.5 py-0.5">{x}</span>
+          ))}
+        </p>
+      )}
 
       <div className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row lg:mt-10">
         <a href="/signup.html" className="btn-solid sm:flex-1">

@@ -35,14 +35,16 @@ const BASE_WINDOWS = [
 ]
 const BASE_LENGTH = 7.55
 
-// The social-selling landing (VITE_LANDING=facebook) opens two more windows
-// after "relájate": lives on Facebook and, below it, TikTok. Everything
+// The social-selling landing (VITE_LANDING=facebook): "relájate" shows
+// every place the business sells (Digital.jsx), then two more windows: the
+// live sales, which stay open longer because Facebook folds into TikTok
+// halfway (VentaEnVivo.jsx, FOLD), and the WhatsApp orders. Everything
 // after them moves down by what they take.
 const REDES_WINDOWS = [
-  { id: 'venta-facebook', nav: 'relajate', framed: true, fadeIn: [1.65, 1.8], fadeOut: [2.45, 2.6], anchor: 1.9 },
-  { id: 'venta-tiktok', nav: 'relajate', framed: true, fadeIn: [2.6, 2.75], fadeOut: [3.4, 3.55], anchor: 2.85 },
+  { id: 'en-vivo', nav: 'relajate', framed: true, fadeIn: [1.65, 1.8], fadeOut: [3.35, 3.5], anchor: 1.9 },
+  { id: 'pedidos', nav: 'relajate', framed: true, fadeIn: [3.5, 3.65], fadeOut: [4.3, 4.45], anchor: 3.75 },
 ]
-const REDES_SHIFT = 1.9
+const REDES_SHIFT = 2.8
 const later = (w) => ({
   ...w,
   fadeIn: w.fadeIn.map((x) => x + REDES_SHIFT),
