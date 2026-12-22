@@ -1,4 +1,5 @@
-"""Draws the social-selling illustrations (web/public/images/redes/*.svg).
+"""Draws AndRho's illustrations: web/public/images/redes/*.svg (the social-selling
+landing) and web/public/images/registro/*.svg (the signup's scenes).
 
 Flat, minimal Corporate Memphis in space: small heads, long limbs, no
 background, only the site's palette (web/src/index.css :root). The characters
@@ -224,6 +225,164 @@ P['aprueba'] = ('0 0 420 220', 'Un alien revisa una publicación en su laptop y 
     + dot(352, 60, 27, M) + line('M340 60l9 9 16-17', I, 6)
     + rect(350, 128, 24, 28, 5, VL) + line('M374 134C386 134 386 148 374 148', VL, 4) + heart(396, 104, .8, V, 12)
     + alien_head(104, 64))
+
+
+# --- The signup's scenes (web/public/images/registro/) -------------------------
+# One per kind of survey question (SurveyArt.jsx). Their message: what rises
+# toward the saucer (AndRho) is safe and grows; paper, tangles and the T-rex
+# stay below, under the meteor.
+REG_OUT = OUT.parent / 'registro'
+
+
+def beam(x, top, w_top, w_bot, bottom, o='.28'):
+    return path(f'M{x - w_top / 2} {top}H{x + w_top / 2}L{x + w_bot / 2} {bottom}H{x - w_bot / 2}Z', M, f' opacity="{o}"')
+
+
+def meteor(x, y, s=1):
+    b = line('M-62-44-20-10M-44-58-10-24M-70-20-30 4', VL, 5) + dot(0, 0, 22, V) + dot(-7, -6, 5, VD) + dot(7, 6, 4, VD) + dot(6, -9, 3, VD)
+    return g(x, y, b, s)
+
+
+def ground(x, y, w, c=VD):
+    return f'<ellipse cx="{x}" cy="{y}" rx="{w}" ry="{w * .1:.1f}" fill="{c}"/>'
+
+
+def coin(x, y, s=1):
+    return g(x, y, dot(0, 0, 13, CS) + '<circle r="8" fill="none" stroke="%s" stroke-width="3"/>' % C + line('M3 3 7 7', C, 3), s)
+
+
+def bag(x, y, s=1, c=VL):
+    return g(x, y, '<path d="M-9-14a9 9 0 0 1 18 0" fill="none" stroke="%s" stroke-width="3.500"/>' % VD + rect(-16, -14, 32, 30, 5, c) + heart(0, 2, .5, W), s)
+
+
+def checklist(x, y, done=(1, 1, 1, 0), s=1):
+    b = rect(0, 0, 120, 30 + 28 * len(done), 12, W, ' stroke="%s" stroke-width="2.5"' % S)
+    for i, d in enumerate(done):
+        cy = 30 + i * 28
+        b += rect(14, cy - 10, 20, 20, 6, M if d else S)
+        if d:
+            b += line(f'M19 {cy} 23 {cy + 4} 30 {cy - 4}', I, 3)
+        b += line(f'M44 {cy}H{100 - i % 2 * 18}', S, 6)
+    return g(x, y, b, s)
+
+
+def window(x, y, w, h, inner=''):
+    b = rect(0, 0, w, h, 12, W, ' stroke="%s" stroke-width="2.5"' % S) + rect(0, 0, w, 24, 12, S) + rect(0, 12, w, 12, 0, S)
+    b += dot(14, 12, 4, V) + dot(28, 12, 4, M) + dot(42, 12, 4, CS)
+    return g(x, y, b + inner)
+
+
+def piece(x, y, c, rot=0, s=1):
+    b = rect(-26, -26, 52, 52, 8, c) + dot(0, -26, 10, c) + dot(26, 0, 10, c)
+    return g(x, y, b, s, rot)
+
+
+def ticket(x, y, rot=0, s=1):
+    b = rect(-60, -32, 120, 64, 10, W, ' stroke="%s" stroke-width="2.5"' % S) + rect(-60, -32, 120, 18, 10, M) + rect(-60, -22, 120, 8, 0, M)
+    b += line('M-46 0H6M-46 14H-10', S, 5) + ''.join(line(f'M{x0} -4V24', I, w) for x0, w in [(22, 3), (28, 2), (33, 4), (40, 2), (45, 3), (51, 2)])
+    b += dot(-60, 2, 7, CS) + dot(60, 2, 7, CS)
+    return g(x, y, b, s, rot)
+
+
+def astronaut(x, y, s=1, wave=False):
+    """A small astronaut standing, feet at (x, y)."""
+    b = limb('M-8-30-10 0', B, 11) + limb('M8-30 10 0', B, 11) + feet([(-10, 3), (10, 3)])
+    b += path('M-16-68C-20-62-21-50-20-42L-16-26H16L20-42C21-50 20-62 16-68Z', B) + rect(-8, -56, 16, 10, 3, W)
+    b += limb('M-18-60-26-40' if not wave else 'M-18-60-30-80', B, 9) + limb('M18-60 26-40', B, 9)
+    b += astro_head(0, -86, .72)
+    return g(x, y, b, s)
+
+
+REG = {}
+
+REG['orbit'] = ('0 0 480 400', 'Un platillo vuela hacia un planeta lleno de negocios',
+    dots(40, 300, CS) + zigzag(388, 340, VL) + star(70, 70, 1.4) + star(420, 260, 1.2, M) + star(250, 30, 1.1, VL)
+    + '<ellipse cx="270" cy="250" rx="150" ry="40" fill="none" stroke="%s" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round" transform="rotate(-10 270 250)"/>' % CS
+    + dot(270, 250, 96, V) + path('M194 194A96 96 0 0 0 184 290C228 284 256 246 194 194Z', VL)
+    + g(232, 206, rect(0, 0, 40, 30, 4, W) + path('M-4 0H44L38-12H2Z', M))
+    + g(286, 252, rect(0, 0, 46, 36, 4, W) + path('M-4 0H50L23-18Z', C) + rect(17, 16, 12, 20, 2, VD))
+    + g(236, 288, rect(0, 0, 36, 28, 4, W) + rect(-2, -8, 40, 10, 3, CS))
+    + line('M114 132C150 150 170 170 186 196', CS, 3).replace('/>', ' stroke-dasharray="2 10"/>')
+    + saucer(98, 110, .62))
+
+crew_bars = ''.join(rect(x, 330 - h, 44, h, 8, c) for x, h, c in [(80, 60, VL), (150, 110, C), (220, 160, B), (290, 210, V)])
+REG['crew'] = ('0 0 480 400', 'Una gráfica de tripulantes que crece hacia el rayo del platillo',
+    beam(340, 96, 70, 130, 330) + saucer(340, 84, .78) + dots(40, 60, VL) + zigzag(400, 300, M) + star(70, 200, 1.3, CS)
+    + crew_bars + line('M60 332H400', S, 4)
+    + astronaut(102, 262, .62) + astronaut(172, 212, .62) + astronaut(242, 162, .62) + astronaut(312, 112, .62, True)
+    + line('M92 250C160 210 230 160 330 110', M, 4).replace('/>', ' stroke-dasharray="2 12"/>'))
+
+REG['channels'] = ('0 0 480 400', 'Un teléfono manda mensajes, bolsas y monedas que suben por el rayo',
+    beam(320, 90, 80, 190, 340) + saucer(320, 78, .8) + dots(400, 300, CS) + zigzag(40, 70, VL) + star(80, 330, 1.3, M)
+    + phone(70, 160, 96, 176, inner=bubble(16, 30, 52, 30, V, 2) + bubble(22, 80, 44, 26, M, 1, I, True) + bubble(14, 120, 52, 24, B, 1))
+    + bubble(270, 270, 54, 30, V, 2) + bag(350, 230, 1.1) + coin(290, 190, 1.1) + bubble(330, 140, 44, 26, M, 1, I, True) + coin(372, 290, .9) + heart(260, 140, .9, VL, -12)
+    + line('M176 240C210 236 232 250 252 268', CS, 3).replace('/>', ' stroke-dasharray="2 10"/>'))
+
+REG['scan'] = ('0 0 480 400', 'El platillo escanea una caja y la lista de tareas está casi completa',
+    beam(190, 110, 60, 200, 300, '.2') + saucer(190, 96, .8) + ground(190, 330, 120) + dots(410, 60, CS) + zigzag(30, 370, M) + star(60, 80, 1.3, VL)
+    + box(190, 270, 1.9, C, W) + line('M96 226H284', M, 6) + line('M96 248H284', M, 3).replace('/>', ' opacity=".6"/>')
+    + checklist(330, 150, (1, 1, 1, 0)))
+
+REG['beacon'] = ('0 0 480 400', 'Tu sitio web es un faro y los likes suben hasta el platillo',
+    saucer(360, 70, .66) + dots(30, 60, VL) + zigzag(400, 360, M) + star(420, 200, 1.3, CS)
+    + path('M150 140 30 60V220Z', M, ' opacity=".18"') + path('M230 140 380 90V200Z', M, ' opacity=".18"')
+    + window(110, 150, 160, 120, rect(16, 40, 60, 60, 8, VL) + line('M90 52H144M90 70H136M90 88H120', S, 6))
+    + rect(170, 270, 40, 60, 6, B) + ground(190, 340, 90)
+    + dot(190, 140, 22, M) + dot(190, 140, 12, W)
+    + heart(300, 230, 1.1, VL, 10) + heart(330, 170, .9, V, -8) + heart(352, 120, .7, M) + heart(260, 110, .8, CS, 14))
+
+REG['paper'] = ('0 0 480 400', 'Los papeles se vuelan del escritorio mientras afuera cae un meteorito',
+    meteor(380, 90, 1.1) + dots(40, 60, CS) + zigzag(400, 360, VL) + star(80, 200, 1.2, M)
+    + rect(60, 280, 260, 16, 6, VD) + line('M90 296V360M290 296V360', VD, 10)
+    + g(110, 220, rect(0, 0, 70, 60, 6, B) + rect(6, 6, 58, 40, 4, CS)) + rect(132, 280, 26, 4, 2, B)
+    + ''.join(g(x, y, rect(-26, -32, 52, 64, 6, W, ' stroke="%s" stroke-width="2.5"' % S) + line('M-14-14H14M-14 0H10M-14 14H6', S, 4), 1, r) for x, y, r in [(240, 230, 12), (270, 160, -20), (330, 210, 28), (210, 120, -8)])
+    + dino(430, 360, .6))
+
+REG['gauge'] = ('0 0 480 400', 'Un medidor cuya aguja empuja hacia el verde',
+    saucer(370, 70, .6) + dots(40, 60, VL) + zigzag(390, 360, CS) + star(80, 330, 1.3, M) + star(420, 200, 1.1, VL)
+    + '<path d="M110 290A130 130 0 0 1 170 180" fill="none" stroke="%s" stroke-width="34" stroke-linecap="round"/>' % V
+    + '<path d="M182 172A130 130 0 0 1 298 172" fill="none" stroke="%s" stroke-width="34" stroke-linecap="round"/>' % CS
+    + '<path d="M310 180A130 130 0 0 1 370 290" fill="none" stroke="%s" stroke-width="34" stroke-linecap="round"/>' % M
+    + limb('M240 290 330 220', VD, 10) + dot(240, 290, 20, VD) + dot(240, 290, 8, W) + ground(240, 330, 150))
+
+REG['tangle'] = ('0 0 480 400', 'Una maraña pasa por el platillo y sale como una línea que sube',
+    saucer(250, 200, .8) + dots(400, 330, CS) + zigzag(40, 60, M) + star(420, 70, 1.3, VL)
+    + '<path d="M40 300C80 220 140 340 120 260S60 200 110 230 180 300 170 230 120 190 180 210" fill="none" stroke="%s" stroke-width="7" stroke-linecap="round"/>' % VL
+    + limb('M330 220C360 200 380 150 410 100', M, 8) + path('M400 92 426 84 420 110Z', M)
+    + line('M190 212H210', VL, 7))
+
+REG['puzzle'] = ('0 0 480 400', 'Piezas de rompecabezas que encajan bajo el platillo',
+    beam(240, 92, 70, 200, 330) + saucer(240, 80, .8) + dots(40, 300, VL) + zigzag(400, 360, CS) + star(70, 90, 1.3, M) + star(420, 200, 1.2, VL)
+    + piece(210, 260, V) + piece(272, 260, C, 0) + piece(240, 196, M, -14, .9) + piece(310, 170, B, 22, .7))
+
+REG['target'] = ('0 0 480 400', 'Tres dianas y una flecha en el centro de la más grande',
+    dots(400, 60, CS) + zigzag(40, 360, VL) + star(80, 80, 1.3, M) + saucer(400, 330, .45, False)
+    + ''.join(dot(x, y, r, c) for x, y, r, c in [(240, 200, 100, V), (240, 200, 70, W), (240, 200, 44, VL), (240, 200, 18, M)])
+    + dot(90, 250, 34, B) + dot(90, 250, 18, W) + dot(400, 170, 30, C) + dot(400, 170, 14, W)
+    + limb('M240 200 330 110', VD, 6) + path('M330 110 314 106 318 122Z', VD) + path('M330 110 352 96 346 118 338 116Z', M))
+
+REG['fleet'] = ('0 0 480 400', 'Una cápsula pequeña, un platillo y la nave nodriza; el meteorito apunta bajo',
+    meteor(80, 310, .8) + dots(400, 330, VL) + zigzag(40, 60, CS) + star(240, 40, 1.2, M)
+    + g(110, 150, '<ellipse rx="34" ry="12" fill="%s"/>' % C + path('M-16-4C-16-26 16-26 16-4Z', CS, ' opacity=".6"'))
+    + saucer(240, 200, .7)
+    + g(380, 120, '<ellipse rx="86" ry="30" fill="%s"/>' % VD + '<ellipse cy="-8" rx="86" ry="20" fill="%s"/>' % V + path('M-40-14C-40-60 40-60 40-14Z', CS, ' opacity=".5"') + ''.join(dot(x0, 14, 4, M) for x0 in (-50, -25, 0, 25, 50))))
+
+REG['aboard'] = ('0 0 480 400', 'El T-rex lo logró: va en la cúpula del platillo mirando su teléfono',
+    dot(410, 330, 60, VL) + path('M376 300 396 318 380 336M430 290 420 312 444 320', W, ' opacity=".7"') + meteor(330, 280, .7)
+    + dots(40, 60, CS) + zigzag(40, 360, M) + star(400, 70, 1.4, M) + star(100, 300, 1.1, VL)
+    + g(200, 210, path('M-60-10C-60-110 60-110 60-10Z', CS, ' opacity=".4"')
+        + g(-6, 2, path('M-24-50C-24-70-10-80 6-80H30C40-80 44-74 44-66V-56C44-50 40-46 34-46H16L14-30H-20Z', VL)
+            + dot(18, -66, 4.5, W) + dot(20, -66, 2.2, I) + limb('M10-38 24-40', V, 6) + g(20, -52, rect(0, 0, 11, 18, 3, I) + rect(2, 2, 7, 14, 1.5, CS), 1, -15)))
+    + saucer(200, 210, 1.1, False))
+
+REG['boarding'] = ('0 0 620 440', 'Un platillo sube con su rayo un pase de abordaje mientras un dinosaurio corre hacia la nave',
+    beam(330, 110, 90, 240, 400) + saucer(330, 96, 1) + meteor(90, 90, 1.1) + dots(520, 330, CS) + zigzag(500, 60, M) + star(470, 200, 1.4, VL) + star(160, 260, 1.1, M)
+    + ground(330, 404, 220) + ticket(330, 250, -10, 1.3) + dino(150, 400, .85))
+
+REG_OUT.mkdir(parents=True, exist_ok=True)
+for name, (box_, label, body) in REG.items():
+    (REG_OUT / f'{name}.svg').write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{box_}" role="img" aria-label="{label}">{body}</svg>\n', encoding='utf-8')
+    print('registro', name, len(body))
 
 OUT.mkdir(parents=True, exist_ok=True)
 for name, (box_, label, body) in P.items():

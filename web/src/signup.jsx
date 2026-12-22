@@ -851,7 +851,7 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
           value={s.description}
           maxLength={2000}
           onChange={(e) => s.setDescription(e.target.value)}
-          placeholder="Ej.: Soy Ana López y tengo Pan de Ana, una panadería con 8 empleados. Llevo todo en Excel, vendemos en el local, por WhatsApp e Instagram, y se me vencen los ingredientes. Mi WhatsApp es +502 5555 5555."
+          placeholder="Ej.: Tengo una panadería con 8 empleados. Llevo todo en Excel, vendemos en el local, por WhatsApp e Instagram, y se me vencen los ingredientes. Mi WhatsApp es +502 5555 5555."
         />
         <p className="mt-2 text-right font-mono text-xs text-[var(--color-muted)]">{s.description.length}/2000</p>
       </>
@@ -1159,10 +1159,10 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
         </p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
           <Field label="Tu nombre" required>
-            <TextInput autoComplete="name" value={s.account.name} onChange={set('name')} placeholder="Ana López" maxLength={120} />
+            <TextInput autoComplete="name" value={s.account.name} onChange={set('name')} placeholder="Tu nombre y apellido" maxLength={120} />
           </Field>
           <Field label="Empresa" required>
-            <TextInput autoComplete="organization" icon={<BuildingIcon />} value={s.account.company} onChange={set('company')} placeholder="Panadería Doña Ana" maxLength={120} />
+            <TextInput autoComplete="organization" icon={<BuildingIcon />} value={s.account.company} onChange={set('company')} placeholder="El nombre de tu negocio" maxLength={120} />
           </Field>
           <Field label="Correo" required>
             <TextInput type="email" autoComplete="email" icon={<MailIcon />} value={s.account.email} onChange={set('email')} placeholder="tucorreo@empresa.com" maxLength={200} />
