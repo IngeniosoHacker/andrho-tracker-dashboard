@@ -62,7 +62,7 @@ function Facebook({ biz }) {
           <ul className="space-y-2 p-3 sm:p-4">
             {biz.live.comments.map(([who, text], i) => (
               <li key={who} className={`items-start gap-2 ${i === 2 ? 'hidden sm:flex' : 'flex'}`}>
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#65676b]">{who[0]}</span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e4e6eb] text-sm font-bold text-[#65676b]">{who[0].toUpperCase()}</span>
                 <span className="rounded-2xl bg-[#f0f2f5] px-3 py-1.5 text-sm leading-snug"><strong className="block text-[13px]">{who}</strong>{text}</span>
                 {i < 2 && <span className={`mt-2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-bold ${i === 0 ? 'bg-[#e6f7ec] text-[#1a7f3c]' : 'bg-[#e4e6eb] text-[#65676b]'}`}>{i === 0 ? 'Apartado' : 'En fila'}</span>}
               </li>
