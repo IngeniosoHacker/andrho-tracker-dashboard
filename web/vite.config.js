@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { SITE, LEGAL, jsonLd, staticLandingHtml } from './src/lib/seo.js'
 import { INDUSTRIES, findIndustry, industryHead, industryHtml } from './src/lib/industries.js'
+import { CAMPAIGNS, campaignUrl, findCampaign } from './src/lib/campanas.js'
 import { ARTICLES, articleHead, articleHtml, articlesIndexHead, articlesIndexHtml, findArticle } from './src/lib/articles.js'
 
 const resolvePath = (p) => fileURLToPath(new URL(p, import.meta.url))
@@ -102,6 +103,36 @@ function articlesSeo() {
   }
 }
 
+// The campaign landings, /redes/<slug>/ (<!--campaign:*-->, lib/campanas.js):
+// reached only from their ads, so they ask search engines not to list them.
+function campaignsSeo() {
+  const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+  return {
+    name: 'andrho-campaigns-seo',
+    transformIndexHtml(html) {
+      if (!html.includes('<!--campaign:head-->')) return html
+      const c = findCampaign(html.match(/data-slug="([^"]*)"/)?.[1])
+      if (!c) throw new Error('redes: unknown campaign')
+      const url = `${SITE.url}${campaignUrl(c)}`
+      const head = [
+        `<title>${esc(c.title)} | AndRho</title>`,
+        `<meta name="description" content="${esc(c.sub)}" />`,
+        `<meta name="robots" content="noindex, follow" />`,
+        `<meta property="og:type" content="website" />`,
+        `<meta property="og:locale" content="${SITE.locale}" />`,
+        `<meta property="og:url" content="${url}" />`,
+        `<meta property="og:title" content="${esc(c.title)}" />`,
+        `<meta property="og:description" content="${esc(c.sub)}" />`,
+        `<meta property="og:image" content="${SITE.ogImage}" />`,
+        `<meta name="twitter:card" content="summary_large_image" />`,
+      ].join('\n')
+      const body = `<main class="seo-fallback"><p><a href="/">AndRho</a></p><h1>${esc(c.title)}</h1><p>${esc(c.sub)}</p><ul>${c.includes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` +
+        `${c.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}<p><a href="/signup.html?origen=${c.slug}">Empieza gratis</a></p></main>`
+      return html.replace('<!--campaign:head-->', head).replace('<!--campaign:body-->', body)
+    },
+  }
+}
+
 // https://vite.dev/config/
 // The "software para ___" pages (<!--industry:*-->, src/lib/industries.js).
 function industriesSeo() {
@@ -137,7 +168,7 @@ export default defineConfig(({ mode }) => {
   }
 
   return {
-    plugins: [react(), tailwindcss(), trackerTag(env), landingSeo(), legalPages(), articlesSeo(), industriesSeo()],
+    plugins: [react(), tailwindcss(), trackerTag(env), landingSeo(), legalPages(), articlesSeo(), industriesSeo(), campaignsSeo()],
     build: {
       rollupOptions: {
         input: {
@@ -157,6 +188,8 @@ export default defineConfig(({ mode }) => {
           'article-template': resolvePath('./articulos/plantilla.html'),
           // One page per business type: software-para/<slug>.html.
           ...Object.fromEntries(INDUSTRIES.map((i) => [`industry-${i.slug}`, resolvePath(`./software-para/${i.slug}.html`)])),
+          // One page per kind of ad: redes/<slug>/ (lib/campanas.js).
+          ...Object.fromEntries(CAMPAIGNS.map((c) => [`redes-${c.slug}`, resolvePath(`./redes/${c.slug}/index.html`)])),
           // One page per article: articulos/<slug>.html (copy an existing one).
           ...Object.fromEntries(ARTICLES.map((a) => [`article-${a.slug}`, resolvePath(`./articulos/${a.slug}.html`)])),
         },

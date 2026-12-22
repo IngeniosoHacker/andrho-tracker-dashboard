@@ -1,8 +1,6 @@
-import { NegocioPicker, useNegocio } from '../../lib/negocio.jsx'
 
 // First window of the social-selling landing (it takes "relájate"'s place
-// and anchor): every place the business sells, one line each, and the
-// "¿Qué vendes?" chips that change the examples of the whole page.
+// and anchor): every place the business sells, one line each.
 const I = (d) => (
   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
 )
@@ -15,17 +13,15 @@ const PLACES = [
 ]
 
 export default function Digital() {
-  const [, biz] = useNegocio()
   return (
     <div className="p-6 sm:p-10 md:p-12 lg:p-14">
       <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Relájate: todo en un solo lugar</p>
       <h2 id="relajate-title" className="mt-3 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
-        {biz.store === 'Tu negocio' ? 'Tu negocio' : biz.store}, <span className="text-[var(--window-teal)]">en todas partes.</span>
+        Tu negocio, <span className="text-[var(--window-teal)]">en todas partes.</span>
       </h2>
-      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="text-base text-[var(--color-ink-soft)] sm:text-lg">¿Qué vendes?</p>
-        <NegocioPicker dark />
-      </div>
+      <p className="mt-5 max-w-2xl text-base leading-snug text-[var(--color-ink-soft)] sm:text-lg">
+        Comida, ropa, postres o lo que vendas: AndRho te ayuda a vender en cada lugar donde están tus clientes.
+      </p>
       <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:gap-3 lg:mt-10 lg:grid-cols-5">
         {PLACES.map((p) => (
           <li key={p.name} className="flex items-center gap-3 rounded-2xl bg-white/70 p-3 last:col-span-2 sm:p-4 lg:block lg:p-5 lg:last:col-span-1">
