@@ -4,7 +4,7 @@ import { LANDING_FACEBOOK, SERVICES } from '../../lib/seo.js'
 
 const ICONS = { web: GlobeIcon, redes: MegaphoneIcon, erp: BoxesIcon, hardware: ChipIcon, vivo: LiveIcon }
 // Everything else the social-selling landing offers, in one line.
-const EXTRAS = ['Catálogo de Meta', 'Marketplace asistido', 'Tarjetas de envío', 'Factura FEL', 'Métricas de tus redes', 'Clientes frecuentes', 'Creators para tus fotos']
+export const EXTRAS = ['Catálogo de Meta', 'Marketplace asistido', 'Tarjetas de envío', 'Factura FEL', 'Métricas de tus redes', 'Clientes frecuentes', 'Creators para tus fotos']
 
 // One accent per card so the grid reads as four different things.
 const ACCENTS = ['#4fb39b', '#8b5cf6', '#3b82f6', '#f59e0b']

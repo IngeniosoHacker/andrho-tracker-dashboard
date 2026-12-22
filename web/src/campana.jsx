@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { recordVisit } from './lib/visitor.js'
 import SiteHeader from './components/landing/SiteHeader.jsx'
+import MobileHeader from './components/landing/MobileHeader.jsx'
 import PixelStarfield from './components/ui/PixelStarfield.jsx'
 import Footer from './components/sections/Footer.jsx'
 import { LiveFold } from './components/sections/VentaEnVivo.jsx'
@@ -43,7 +44,7 @@ function Lives({ ex }) {
   }, [])
   return (
     <section ref={ref} aria-labelledby="campana-vivo" className="relative h-[230vh]">
-      <div className="sticky top-[124px] md:top-[100px]">
+      <div className="sticky top-[72px] md:top-[100px]">
         <div className={CARD}>
           <LiveFold p={p} ex={ex} titleId="campana-vivo" />
         </div>
@@ -59,8 +60,9 @@ function Page({ c }) {
   return (
     <div className="min-h-screen">
       <PixelStarfield mix={1} />
-      <SiteHeader base="/" />
-      <main className="relative z-10 space-y-8 px-3 pb-20 pt-[124px] sm:px-6 md:pt-[100px]">
+      <MobileHeader base="/" className="md:hidden" />
+      <div className="hidden md:block"><SiteHeader base="/" /></div>
+      <main className="relative z-10 space-y-8 px-3 pb-20 pt-4 sm:px-6 md:pt-[100px]">
         <header className={`${CARD} grid items-center gap-6 bg-[var(--window-bg)] p-6 text-[var(--color-ink)] sm:p-10 md:grid-cols-[1.3fr_1fr] lg:p-14`}>
           <div>
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">{c.eyebrow}</p>
