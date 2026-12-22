@@ -1,13 +1,12 @@
-import { useNegocio } from '../../lib/negocio.jsx'
+import { GENERAL } from '../../lib/campanas.js'
 
 // The social-selling landing's WhatsApp orders: a sale opened from a post,
 // completed in the chat by tapping options. Inspired by a chat app's look,
-// not a copy: no logo or screens of theirs. The example follows the
-// business picked in "¿Qué vendes?".
+// not a copy: no logo or screens of theirs. ex: the example (campanas.js);
+// titleId: the heading's id (the stage labels its window with it).
 const GREEN = '#00a884'
 
-export default function PedidosWhatsApp() {
-  const [, biz] = useNegocio()
+export default function PedidosWhatsApp({ ex: biz = GENERAL, titleId = 'pedidos-title' }) {
   const o = biz.order
   return (
     <div className="h-full bg-[#f7f5f2] text-[#111b21]">
@@ -15,7 +14,7 @@ export default function PedidosWhatsApp() {
       <div className="grid items-center gap-6 p-5 sm:p-8 md:grid-cols-[1.05fr_1fr] md:gap-10 lg:p-12">
         <div>
           <p className="inline-flex rounded-md bg-[#d9fdd3] px-2.5 py-1 text-sm font-bold text-[#008069]">Pedidos por WhatsApp</p>
-          <h2 id="pedidos-title" className="mt-3 text-4xl font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
+          <h2 id={titleId} className="mt-3 text-4xl font-extrabold leading-[0.98] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
             Tu cliente arma su pedido <span style={{ color: GREEN }}>tocando opciones.</span>
           </h2>
           <p className="mt-4 max-w-md text-base leading-snug text-[#54656f] sm:text-lg lg:text-xl">
@@ -32,7 +31,7 @@ export default function PedidosWhatsApp() {
             <span className="grid h-7 w-7 place-items-center rounded-full text-xs font-bold text-white" style={{ background: GREEN }}>{biz.store[0]}</span>
             {biz.store}
           </p>
-          <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-[#d9fdd3] px-2.5 py-1.5">Hola, quiero pedir de {biz.sale}</p>
+          <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-[#d9fdd3] px-2.5 py-1.5">Hola, quiero pedir: {biz.sale}</p>
           <div className="mt-2 max-w-[90%] rounded-lg bg-white px-2.5 py-2">
             <p><strong>{o.item}</strong><br />{o.question}</p>
             {o.options.slice(0, 3).map(([name, price]) => (
