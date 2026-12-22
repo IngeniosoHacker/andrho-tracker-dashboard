@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import SiteHeader from './components/landing/SiteHeader.jsx'
+import MobileHeader from './components/landing/MobileHeader.jsx'
 import WindowFrame from './components/landing/WindowFrame.jsx'
 import PixelStarfield from './components/ui/PixelStarfield.jsx'
 import SurveyArt from './components/survey/SurveyArt.jsx'
@@ -38,9 +39,10 @@ export default function WelcomeBack() {
   return (
     <div className="antialiased">
       <PixelStarfield mix={1} />
-      <SiteHeader base="/" />
+      <MobileHeader base="/" className="md:hidden" />
+      <div className="hidden md:block"><SiteHeader base="/" /></div>
       <main className="relative z-10">
-        <div className="px-3 pb-16 pt-[124px] sm:px-6 md:pt-[104px]">
+        <div className="px-3 pb-16 pt-4 sm:px-6 md:pt-[104px]">
           <WindowFrame className="mx-auto">
             <section aria-labelledby="bienvenida-title" className="grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[1.1fr_0.9fr] md:gap-12 lg:p-14">
               <div>
