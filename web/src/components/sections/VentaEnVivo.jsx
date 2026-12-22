@@ -21,21 +21,21 @@ export function LiveFold({ p, ex: biz, titleId = 'en-vivo-title' }) {
   return (
     <div className="grid [perspective:1800px]">
       <div className="[grid-area:1/1]" style={{ transform: `scale(${0.94 + 0.06 * p})` }} inert={p < 0.5}>
-        <TikTok biz={biz} />
+        <TikTokLive ex={biz} />
       </div>
       <div
         className="relative [grid-area:1/1] [backface-visibility:hidden]"
         style={{ transformOrigin: 'top center', transform: `rotateX(${p * 100}deg)`, visibility: p > 0.99 ? 'hidden' : 'visible' }}
         inert={p >= 0.5}
       >
-        <Facebook biz={biz} titleId={titleId} />
+        <FacebookLive ex={biz} titleId={titleId} />
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: p * 0.55 }} />
       </div>
     </div>
   )
 }
 
-function Facebook({ biz, titleId }) {
+export function FacebookLive({ ex: biz, titleId = 'en-vivo-title' }) {
   return (
     <div className="h-full bg-[#f0f2f5] text-[#050505]">
       <div className="h-1.5" style={{ background: BLUE }} />
@@ -87,7 +87,7 @@ function Side({ d, n }) {
   )
 }
 
-function TikTok({ biz }) {
+export function TikTokLive({ ex: biz }) {
   return (
     <div className="h-full bg-black text-white">
       <div className="grid h-full items-center gap-6 p-5 sm:p-8 md:grid-cols-[1.05fr_1fr] md:gap-10 lg:p-12">
