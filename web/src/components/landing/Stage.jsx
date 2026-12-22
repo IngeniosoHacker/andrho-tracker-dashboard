@@ -8,8 +8,10 @@ import Adapta from '../sections/Adapta.jsx'
 import TodoEnUnaCuenta from '../sections/TodoEnUnaCuenta.jsx'
 import LaNave from '../sections/LaNave.jsx'
 import Precios from '../sections/Precios.jsx'
-import VentaFacebook from '../sections/VentaFacebook.jsx'
-import VentaTikTok from '../sections/VentaTikTok.jsx'
+import Digital from '../sections/Digital.jsx'
+import VentaEnVivo from '../sections/VentaEnVivo.jsx'
+import PedidosWhatsApp from '../sections/PedidosWhatsApp.jsx'
+import { LANDING_FACEBOOK } from '../../lib/seo.js'
 import ScrambleLogo from '../ui/ScrambleLogo.jsx'
 import { BareScene, DesktopWindow } from './WindowFrame.jsx'
 import { MORPH_LENGTH, NAV_LINKS, STAGE_LENGTH, WINDOWS } from '../../lib/landing.js'
@@ -18,9 +20,10 @@ import { easeInOutCubic, easeOutBack, easeOutCubic, lerp, seg } from '../../lib/
 const HERO_WORDS = NAV_LINKS.filter((l) => l.fromHero)
 
 const WINDOW_CONTENT = {
-  relajate: Relajate,
-  'venta-facebook': VentaFacebook,
-  'venta-tiktok': VentaTikTok,
+  // The social-selling landing opens with every place the business sells.
+  relajate: LANDING_FACEBOOK ? Digital : Relajate,
+  'en-vivo': VentaEnVivo,
+  pedidos: PedidosWhatsApp,
   'como-funciona': ComoFunciona,
   precios: Precios,
   'ia-con-criterio': IaConCriterio,
@@ -140,7 +143,7 @@ export default function Stage({ t, stageRef, navRefs }) {
                 opacity={opacity}
                 scale={0.94 + 0.06 * opening - 0.02 * closing}
               >
-                <Body />
+                <Body t={t} />
               </DesktopWindow>
             )
           })}
