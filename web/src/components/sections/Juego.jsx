@@ -1,23 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import MagnetButton from '../ui/MagnetButton.jsx'
 import { GAME_THEMES, rotationFrom } from '../../lib/gameThemes.js'
-import { getDiscountTier } from '../../lib/discountTiers.js'
 import { submitGameSession, submitThemeSegments, flushPendingSync } from '../../lib/gameStorage.js'
-import { saveGameClaim } from '../../lib/visitor.js'
 
 // Full-bleed asteroids mini-game. After the windows, the page "leaves the
 // info view": the whole section becomes the game's canvas — the same pixel
 // sky as the hero, inverted to black — with the ship and asteroids drifting
 // in the background. Pressing "Jugar" hands them to the player.
 //
-// Framed to the player purely as "destroy asteroids, win a discount".
+// Framed to the player as just a game: destroy asteroids, beat your score.
+// It offers no prize (the game discount was retired).
 // Underneath it's still the color-scheme experiment from the `andrho` repo:
 // a random starting theme, rotated unannounced every ROTATION_MS of *active*
 // play, with per-theme results sent as `game_session` / `game_theme_segment`
 // tracker events (read by the dashboard's Minijuego tab and
-// analysis/anova.py). The claim step is the signup (signup.html), which
-// stores the discount with the account and sends the matching
-// `game_registration`.
+// analysis/anova.py).
 const ROTATION_MS = 15000
 const POINTS_PER_KILL = 10
 const POINTS_PER_MISS = -5
@@ -146,10 +143,7 @@ export default function Juego() {
     finalizeSegment(engine)
     phaseRef.current = 'over'
     activeThemeRef.current = null
-    const tier = getDiscountTier(engine.destroyedCount)
-    const won = { destroyedCount: engine.destroyedCount, percent: tier.percent, sessionId: sessionIdRef.current }
-    saveGameClaim(won)
-    setResult(won)
+    setResult({ destroyedCount: engine.destroyedCount })
     setTheme(null)
     setPhase('over')
     setPaused(false)
@@ -426,11 +420,10 @@ export default function Juego() {
           <div className="max-w-2xl">
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/60">Modo desvío de emergencia</p>
             <h2 id="juego-title" className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Gana descuentos jugando.
+              Despeja la ruta.
             </h2>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/70">
-              Defiende la nave de un enjambre de asteroides. Destruye suficientes y desbloquea un descuento por 1 año
-              para cuando despeguemos.
+              Defiende la nave de un enjambre de asteroides. Solo por diversión: ¿cuántos puedes destruir?
             </p>
             <div className="mt-10">
               <MagnetButton onClick={startGame}>Jugar</MagnetButton>
@@ -488,24 +481,10 @@ export default function Juego() {
             <h2 id="juego-title" className="mt-4 font-display text-3xl font-bold tracking-tight sm:text-4xl">
               Asteroides destruidos: {result.destroyedCount}
             </h2>
-            <p className="mt-3 text-white/70">
-              {result.percent > 0
-                ? `Alcanzaste un ${result.percent}% de descuento por 1 año.`
-                : 'Sigue practicando para desbloquear un descuento.'}
-            </p>
             <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              {result.percent > 0 ? (
-                <MagnetButton
-                  as="a"
-                  href={`/signup.html?descuento=${result.percent}&destruidos=${result.destroyedCount}&partida=${result.sessionId}`}
-                >
-                  Reclamar mi {result.percent}% →
-                </MagnetButton>
-              ) : (
-                <MagnetButton as="a" href="/signup.html">
-                  Continuar
-                </MagnetButton>
-              )}
+              <MagnetButton as="a" href="/signup.html">
+                Continuar
+              </MagnetButton>
               <MagnetButton variant="secondary" onClick={startGame} className="text-white! hover:bg-white/10!">
                 Jugar de nuevo
               </MagnetButton>
