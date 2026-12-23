@@ -15,8 +15,7 @@ const PLACES = [
 export default function Digital() {
   return (
     <div className="p-6 sm:p-10 md:p-12 lg:p-14">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Relájate: todo en un solo lugar</p>
-      <h2 id="relajate-title" className="mt-3 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+      <h2 id="relajate-title" className="max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
         Tu negocio, <span className="text-[var(--window-teal)]">en todas partes.</span>
       </h2>
       <p className="mt-5 max-w-2xl text-base leading-snug text-[var(--color-ink-soft)] sm:text-lg">

@@ -15,9 +15,6 @@ export default function Adapta() {
         className="order-2 mx-auto max-h-[24svh] w-auto max-w-full rounded-3xl md:order-1 md:max-h-none md:w-full"
       />
       <div className="order-1 text-center md:order-2">
-        <p className="mb-5 font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">
-          {LANDING_FACEBOOK ? 'Tus redes y tu inventario, juntos' : 'Software a la medida de tu negocio'}
-        </p>
         <p className="mx-auto max-w-lg text-lg leading-snug sm:text-xl lg:text-2xl">
           {LANDING_FACEBOOK
             ? 'El cuaderno dice una cosa, los mensajes otra y el inventario otra. AndRho los une y se'

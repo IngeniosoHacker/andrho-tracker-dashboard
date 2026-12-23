@@ -19,8 +19,7 @@ function ArticlesPage() {
       <div className="hidden md:block"><SiteHeader base="/" /></div>
       <main className="relative z-10 px-3 pb-20 pt-4 sm:px-6 md:pt-[100px]">
         <div className="mx-auto max-w-6xl rounded-3xl border border-white/15 bg-[var(--window-bg)] p-6 text-[var(--color-ink)] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)] sm:p-10 lg:p-14">
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Artículos</p>
-          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+          <h1 className="max-w-3xl text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
             Lee mientras <span className="text-[var(--window-teal)]">despegamos</span>
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-snug">
