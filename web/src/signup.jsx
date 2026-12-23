@@ -703,9 +703,6 @@ function SignupPage() {
                         next()
                       }}
                     >
-                      <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">
-                        {group(screen, step)} · {index + 1} de {flow.length}
-                      </p>
                       {claim && screen === 'choose' && (
                         <p className="mt-4 rounded-xl border border-[var(--window-teal)]/40 bg-white/70 px-4 py-3 text-sm">
                           Tu <strong className="text-[var(--window-teal)]">{claim.percent}% de descuento por 1 año</strong> del juego queda
@@ -794,7 +791,7 @@ function peopleVerdict(n) {
   return { tone: 'warn', text: 'A esta escala, decidir a ciegas sale caro.' }
 }
 
-const H1 = 'mt-3 text-3xl font-extrabold leading-[1.02] tracking-[-0.04em] outline-none sm:text-4xl lg:text-5xl'
+const H1 = 'text-3xl font-extrabold leading-[1.02] tracking-[-0.04em] outline-none sm:text-4xl lg:text-5xl'
 const TEXTAREA =
   'min-h-36 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-canvas)] px-4 py-3 text-base text-[var(--color-ink)] placeholder:text-[var(--color-faint)] focus:border-[var(--blue)] focus-visible:outline-none'
 
@@ -1490,8 +1487,7 @@ function DoneCard({ done, name, email, className }) {
         </div>
         <div className="flex min-h-0 overflow-y-auto p-6 sm:p-10 lg:p-14">
           <div className="my-auto w-full">
-            <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Cuenta creada · {done.account.site_id}</p>
-            <h1 id="done-title" tabIndex={-1} className="mt-3 text-4xl font-extrabold leading-[1] tracking-[-0.04em] outline-none sm:text-5xl lg:text-6xl">
+            <h1 id="done-title" tabIndex={-1} className="text-4xl font-extrabold leading-[1] tracking-[-0.04em] outline-none sm:text-5xl lg:text-6xl">
               ¡Bienvenido a bordo{first ? ', ' : ''}
               <span className="text-[var(--window-teal)]">{first}</span>!
             </h1>

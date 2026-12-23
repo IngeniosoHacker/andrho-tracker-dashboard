@@ -9,10 +9,7 @@ export default function LaNave() {
   return (
     <div className="grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[1.05fr_1fr] md:gap-12 md:p-14 lg:p-16">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">
-          Beta abierta · compuertas abiertas
-        </p>
-        <h2 id="nave-title" className="mt-4 text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-8xl">
+        <h2 id="nave-title" className="text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-8xl">
           Que no te deje <span className="text-[var(--window-teal)]">la nave</span>
         </h2>
         <p className="mt-5 max-w-lg text-lg leading-snug sm:text-xl lg:text-2xl">

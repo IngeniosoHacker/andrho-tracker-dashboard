@@ -18,7 +18,7 @@ import { brand, redes } from './lib/assets.js'
 // no pinned stage, no windows, no flying words. One plain column, big
 // type (never under 15px), and a one-line bar that never covers anything.
 // Same content and anchors as the desktop; the hero is the same.
-const H2 = 'mt-3 text-[2.4rem] font-extrabold leading-[1] tracking-[-0.04em]'
+const H2 = 'text-[2.4rem] font-extrabold leading-[1] tracking-[-0.04em]'
 const EYEBROW = 'font-mono text-sm uppercase tracking-[0.18em]'
 const BODY = 'mt-4 text-lg leading-snug'
 
@@ -47,7 +47,6 @@ export default function MobileLanding() {
         </div>
 
         <Section id="relajate">
-          <p className={`${EYEBROW} text-white/70`}>Relájate: todo en un solo lugar</p>
           <h2 id="relajate-m" className={H2}>Tu negocio, <span className="text-[var(--mint)]">en todas partes.</span></h2>
           <p className={`${BODY} text-white/80`}>Comida, ropa, postres o lo que vendas: AndRho te ayuda a vender donde están tus clientes.</p>
           <ul className="mt-7 space-y-3">
@@ -72,7 +71,6 @@ export default function MobileLanding() {
         </section>
 
         <Section id="como-funciona">
-          <p className={`${EYEBROW} text-white/70`}>Cómo funciona</p>
           <h2 id="como-funciona-m" className={H2}>Tú vendes. <span className="text-[var(--mint)]">Nosotros</span> hacemos lo demás.</h2>
           <ol className="mt-7 space-y-4">
             {STEPS_REDES.map((s, i) => (
@@ -87,7 +85,6 @@ export default function MobileLanding() {
         </Section>
 
         <Section id="precios" dark={false}>
-          <p className={`${EYEBROW} text-[var(--color-ink-soft)]`}>Precios claros, en quetzales</p>
           <h2 id="precios-m" className={H2}>Vende por redes desde <span className="text-[var(--window-teal)]">{money(social.price)}</span> al mes.</h2>
           <p className={`${BODY} text-[var(--color-ink-soft)]`}>Facebook, Instagram y venta en vivo desde {social.name}, sin comisión por venta.</p>
           <ul className="mt-7 space-y-3">
@@ -142,7 +139,6 @@ export default function MobileLanding() {
         </Section>
 
         <Section id="creators">
-          <p className={`${EYEBROW} text-white/70`}>Creators</p>
           <h2 id="creators-m" className={H2}>Personas reales, <span className="text-[var(--mint)]">a tiempo.</span></h2>
           <p className={`${BODY} text-white/80`}>Diseñadores y programadores que hacen tus fotos, tu sitio y tus piezas cuando apruebas una sugerencia.</p>
           <dl className="mt-6 space-y-3">
@@ -153,7 +149,6 @@ export default function MobileLanding() {
         </Section>
 
         <Section id="nave">
-          <p className={`${EYEBROW} text-white/70`}>Beta abierta</p>
           <h2 id="nave-m" className={H2}>Que no te deje <span className="text-[var(--mint)]">la nave.</span></h2>
           <p className={`${BODY} text-white/80`}>Tu próximo live puede terminar con los pedidos listos. Cuéntanos qué vendes y sube a bordo: es gratis mientras dure la beta.</p>
           <img src={redes.nave} alt="Un platillo sube con su rayo cajas de pedidos mientras un T-rex lo graba con su teléfono" width="480" height="400" className="mx-auto mt-6 w-full" />

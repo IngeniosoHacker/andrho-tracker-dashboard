@@ -17,8 +17,7 @@ export default function TodoEnUnaCuenta() {
       {LANDING_FACEBOOK && (
         <img src={redes.orbita} alt="" width="420" height="220" draggable="false" className="float-right ml-6 hidden h-[min(15rem,28svh)] w-auto lg:block" />
       )}
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">{LANDING_FACEBOOK ? 'Una cuenta, todas tus ventas' : 'Una cuenta, todo tu negocio'}</p>
-      <h2 id="todo-en-una-cuenta-title" className="mt-4 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+      <h2 id="todo-en-una-cuenta-title" className="max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
         Crea tu cuenta. <span className="text-[var(--window-teal)]">Del resto</span> nos encargamos.
       </h2>
       <p className="mt-5 max-w-2xl text-base leading-snug sm:text-lg text-[var(--color-ink-soft)] lg:text-xl">

@@ -22,8 +22,7 @@ export default function Precios() {
 
   return (
     <div className="p-5 sm:p-8 md:p-10 lg:px-12 lg:py-8">
-      <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">Precios claros, en quetzales</p>
-      <h2 id="precios-title" className="mt-3 max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-5xl xl:text-6xl">
+      <h2 id="precios-title" className="max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-5xl xl:text-6xl">
         {redes ? 'Vende por redes desde' : 'Desde'} <span className="text-[var(--window-teal)]">{money((redes ?? plans[0]).price)}</span> al mes.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-snug text-[var(--color-ink-soft)] sm:text-lg">

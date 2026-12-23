@@ -7,10 +7,7 @@ export default function Relajate() {
   return (
     <div className="grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[1fr_1fr] md:gap-12 md:p-14 lg:p-16">
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">
-          Venta en vivo por Facebook e Instagram
-        </p>
-        <h2 id="relajate-title" className="mt-3 text-6xl font-extrabold tracking-[-0.045em] text-[var(--window-teal)] sm:text-7xl lg:text-8xl">
+        <h2 id="relajate-title" className="text-6xl font-extrabold tracking-[-0.045em] text-[var(--window-teal)] sm:text-7xl lg:text-8xl">
           Relájate
         </h2>
         <p className="mt-5 max-w-md text-xl leading-snug sm:text-2xl lg:text-3xl">

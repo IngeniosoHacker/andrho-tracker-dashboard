@@ -46,10 +46,7 @@ export default function WelcomeBack() {
           <WindowFrame className="mx-auto">
             <section aria-labelledby="bienvenida-title" className="grid items-center gap-6 p-6 sm:p-10 md:grid-cols-[1.1fr_0.9fr] md:gap-12 lg:p-14">
               <div>
-                <p className="font-mono text-xs uppercase tracking-[0.25em] text-[var(--color-ink-soft)]">
-                  {me?.company_name ? `A bordo · ${me.company_name}` : 'Ya estás a bordo'}
-                </p>
-                <h1 id="bienvenida-title" className="mt-4 text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
+                <h1 id="bienvenida-title" className="text-5xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-6xl lg:text-7xl">
                   Bienvenido de vuelta{first ? ', ' : ''}
                   <span className="text-[var(--window-teal)]">{first}</span>.
                 </h1>
