@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import Logo from './components/ui/Logo.jsx'
 import { FAQ, LANDING_FACEBOOK, SERVICES, SITE } from './lib/seo.js'
-import { completedForm } from './lib/visitor.js'
+import { HIGHLIGHT, money, usePricing } from './lib/pricing.js'
+import { loadDraft } from './lib/signup.js'
+import { claimQuery, completedForm, readGameClaim } from './lib/visitor.js'
 
 // The landing for a visitor who comes back without having signed up
 // (lib/visitor.js → 'recurrente'). They already saw the long, animated story;
@@ -9,11 +12,15 @@ import { completedForm } from './lib/visitor.js'
 // <details> for the questions — no starfield, no scroll stage, no
 // transitions. The full landing stays one link away (?vista=completa).
 //
+// It also remembers what this browser already did, and picks up from there:
+// a half-finished signup (lib/signup.js draft) becomes "sigue donde lo
+// dejaste", and a discount won in the game (lib/visitor.js claim) rides along
+// to the signup and shows on the prices.
+//
 // "Así que sí te interesa" is said out loud: recognizing a returning visitor
 // and showing them something else is itself something AndRho does for a
 // client's site.
 
-const CTA = { href: '/signup.html', label: 'Continuar' }
 
 const SECTIONS = [
   { id: 'que-es', label: 'Qué es' },
@@ -35,20 +42,46 @@ const LINK = 'font-semibold text-[var(--color-ink)] underline decoration-[var(--
 export default function ShortLanding() {
   // Signed up to the old waiting list: their spot is open now.
   const waitlisted = completedForm() === 'waitlist'
+  const [draft] = useState(startedDraft)
+  const [claim] = useState(readGameClaim)
+  const { plans } = usePricing()
+  const first = (draft?.account?.name || '').trim().split(/\s+/)[0]
+  const CTA = {
+    href: `/signup.html${claimQuery(claim)}`,
+    label: draft ? 'Seguir mi registro' : 'Continuar',
+  }
+
+  let eyebrow = 'Volviste'
+  let lead = 'Ya viste la historia completa, así que aquí va lo concreto: qué es AndRho, qué incluye, cómo empiezas y cuánto cuesta.'
+  if (waitlisted) {
+    eyebrow = 'Estabas en la lista de espera'
+    lead = 'Tu lugar ya está listo: cuéntanos de tu negocio y sube a bordo, gratis mientras dure la beta.'
+  }
+  if (draft) {
+    eyebrow = first ? `Volviste, ${first}` : 'Volviste'
+    lead = 'Tu registro quedó a medias y lo guardamos tal cual: sigue donde lo dejaste, sin volver a contestar nada.'
+  }
 
   return (
     <div className="min-h-screen scroll-smooth bg-white text-[var(--color-ink)] motion-reduce:scroll-auto">
-      <header className="border-b border-[var(--color-border)] bg-white">
+      <header className="sticky top-0 z-10 border-b border-[var(--color-border)] bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <a href="/">
             <Logo />
           </a>
           <nav aria-label="Cuenta" className="flex items-center gap-2">
-            <a href="/login.html" className="rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-[var(--color-canvas-soft)]">
+            <a href="/login.html" className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold hover:bg-[var(--color-canvas-soft)]">
               Iniciar sesión
             </a>
-            <a href={CTA.href} className="rounded-full bg-[var(--color-ink)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#1f2937]">
-              {CTA.label}
+            <a href={CTA.href} className="whitespace-nowrap rounded-full bg-[var(--color-ink)] px-4 py-1.5 text-sm font-semibold text-white hover:bg-[#1f2937]">
+              {draft ? (
+                <>
+                  <span className="sm:hidden">Seguir</span>
+                  <span className="hidden sm:inline">{CTA.label}</span>
+                </>
+              ) : (
+                CTA.label
+              )}
             </a>
           </nav>
         </div>
@@ -57,17 +90,19 @@ export default function ShortLanding() {
       <main className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
         <section aria-labelledby="interes-title" className="pt-12 sm:pt-16">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">
-            {waitlisted ? 'Estabas en la lista de espera' : 'Volviste'}
+            {eyebrow}
           </p>
           <h1 id="interes-title" className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Así que sí te interesa.
           </h1>
-          <p className="mt-4 text-lg leading-relaxed text-[var(--color-ink-soft)]">
-            {waitlisted
-              ? 'Tu lugar ya está listo: cuéntanos de tu negocio y sube a bordo, gratis mientras dure la beta.'
-              : 'Ya viste la historia completa, así que aquí va lo concreto: qué es AndRho, qué incluye, cómo empiezas y cuánto cuesta.'}
-          </p>
-          <p className="mt-4 rounded-xl border border-[var(--window-teal)]/40 bg-[var(--window-teal)]/8 px-4 py-3 text-sm leading-relaxed">
+          <p className="mt-4 text-lg leading-relaxed text-[var(--color-ink-soft)]">{lead}</p>
+          {claim && (
+            <p className="mt-4 text-sm leading-relaxed">
+              Y tu <strong className="text-[var(--window-teal)]">{claim.percent}% de descuento por 1 año</strong> del juego sigue
+              guardado: va contigo al registro.
+            </p>
+          )}
+          <p className="mt-6 rounded-xl border border-[var(--window-teal)]/40 bg-[var(--window-teal)]/8 px-4 py-3 text-sm leading-relaxed">
             <strong>¿Notaste el cambio?</strong> Este sitio te reconoció al volver y te muestra otra página. Con AndRho, tu sitio
             también puede hacerlo con tus clientes: hasta eso puedes controlar.
           </p>
@@ -142,8 +177,38 @@ export default function ShortLanding() {
             Precio
           </h2>
           <p className="mt-3 leading-relaxed text-[var(--color-ink-soft)]">
-            Cada paquete muestra su precio al registrarte, pero hoy no te cobramos: tu cuenta se crea sin pago y te avisamos
-            antes de activarlo. El descuento que ganes en el juego queda guardado en tu cuenta.
+            Al mes, en quetzales. Hoy no te cobramos: tu cuenta se crea sin pago y te avisamos antes de activarlo.
+            {claim ? ` Con tu ${claim.percent}% del juego, el primer año queda así:` : ' Al registrarte te decimos cuál puedes sostener.'}
+          </p>
+          <ul className="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
+            {plans.map((plan) => {
+              const featured = plan.id === HIGHLIGHT
+              const price = claim ? Math.round(plan.price * (1 - claim.percent / 100)) : plan.price
+              return (
+                <li key={plan.id} className="flex items-baseline justify-between gap-4 py-3">
+                  <span>
+                    <strong>{plan.name}</strong>{' '}
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[var(--color-ink-soft)]">{plan.label}</span>
+                    {featured && (
+                      <span className="ml-2 rounded-full bg-[var(--window-teal)]/15 px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--color-ink)]">
+                        Equilibrado
+                      </span>
+                    )}
+                    <span className="mt-0.5 block text-sm text-[var(--color-ink-soft)]">{plan.tagline}</span>
+                  </span>
+                  <span className="shrink-0 text-right">
+                    {claim && <s className="mr-2 text-sm text-[var(--color-ink-soft)]">{money(plan.price)}</s>}
+                    <strong className="text-lg">{money(price)}</strong>
+                    <span className="text-sm text-[var(--color-ink-soft)]"> /mes</span>
+                  </span>
+                </li>
+              )
+            })}
+          </ul>
+          <p className="mt-3 text-sm">
+            <a href="/?vista=completa#precios" className={LINK}>
+              Ver qué trae cada plan y los sitios web
+            </a>
           </p>
         </section>
 
@@ -174,7 +239,7 @@ export default function ShortLanding() {
             ¿Listo?
           </h2>
           <p className="mt-2 text-[var(--color-ink-soft)]">
-            Toma unos minutos.{' '}
+            {draft ? 'Te falta poco.' : 'Toma unos minutos.'}{' '}
             <a href={SITE.whatsapp} target="_blank" rel="noreferrer" className={LINK}>
               ¿Otra duda? Escríbenos por WhatsApp
             </a>
@@ -202,4 +267,10 @@ export default function ShortLanding() {
       </footer>
     </div>
   )
+}
+
+// A signup draft worth resuming: one that got past the first card.
+function startedDraft() {
+  const d = loadDraft()
+  return d && d.path && d.screen && d.screen !== 'choose' ? d : null
 }

@@ -3,6 +3,7 @@ import MagnetButton from '../ui/MagnetButton.jsx'
 import { GAME_THEMES, rotationFrom } from '../../lib/gameThemes.js'
 import { getDiscountTier } from '../../lib/discountTiers.js'
 import { submitGameSession, submitThemeSegments, flushPendingSync } from '../../lib/gameStorage.js'
+import { saveGameClaim } from '../../lib/visitor.js'
 
 // Full-bleed asteroids mini-game. After the windows, the page "leaves the
 // info view": the whole section becomes the game's canvas — the same pixel
@@ -146,7 +147,9 @@ export default function Juego() {
     phaseRef.current = 'over'
     activeThemeRef.current = null
     const tier = getDiscountTier(engine.destroyedCount)
-    setResult({ destroyedCount: engine.destroyedCount, percent: tier.percent, sessionId: sessionIdRef.current })
+    const won = { destroyedCount: engine.destroyedCount, percent: tier.percent, sessionId: sessionIdRef.current }
+    saveGameClaim(won)
+    setResult(won)
     setTheme(null)
     setPhase('over')
     setPaused(false)
