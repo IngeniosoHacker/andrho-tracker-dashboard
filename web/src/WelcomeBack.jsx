@@ -86,7 +86,7 @@ export default function WelcomeBack() {
                   </a>
                 </div>
               </div>
-              <SurveyArt scene="aboard" className="mx-auto max-h-[26svh] w-auto md:max-h-[56svh] md:w-full" />
+              <SurveyArt scene="final" className="mx-auto max-h-[26svh] w-auto md:max-h-[56svh] md:w-full" />
             </section>
           </WindowFrame>
         </div>
