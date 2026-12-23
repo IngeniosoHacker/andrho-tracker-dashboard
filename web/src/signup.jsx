@@ -49,27 +49,11 @@ import {
   suggestSetup,
 } from './lib/signup.js'
 import { buildSubmission } from './lib/survey.js'
-import { generateDiscountCode, getDiscountTier } from './lib/discountTiers.js'
-import { submitRegistration } from './lib/gameStorage.js'
 import { markFormDone, recordVisit, trackerVisitorId } from './lib/visitor.js'
 
 // signup.html — see lib/signup.js for the flow.
 
 recordVisit()
-
-// Coming from the landing's game (Juego.jsx) the URL carries the result:
-// ?descuento=10&destruidos=23&partida=<game session id>. The percent is
-// re-derived from the destroyed count so a hand-edited link can't claim a
-// tier it didn't reach (andrho-api checks it again).
-function readGameClaim() {
-  const params = new URLSearchParams(window.location.search)
-  const destroyed = Number.parseInt(params.get('destruidos'), 10)
-  const sessionId = params.get('partida')
-  if (!sessionId || !Number.isFinite(destroyed)) return null
-  const tier = getDiscountTier(destroyed)
-  if (tier.percent <= 0 || String(tier.percent) !== params.get('descuento')) return null
-  return { sessionId, destroyed, percent: tier.percent }
-}
 
 const API_URL = (import.meta.env.VITE_ANDRHO_API_URL || '').replace(/\/+$/, '')
 
@@ -292,7 +276,6 @@ function PackageCard({ pkg, selected, onSelect, overBudget }) {
 
 function SignupPage() {
   const [draft] = useState(loadDraft)
-  const [claim] = useState(readGameClaim)
   const [path, setPath] = useState(draft?.path ?? '')
   const [screen, setScreen] = useState(draft?.screen ?? 'choose')
   const [answers, setAnswers] = useState({ ...INITIAL_ANSWERS, ...(draft?.answers ?? {}) })
@@ -626,7 +609,6 @@ function SignupPage() {
     setBusy(true)
     setError('')
     const long = path === 'personalizada'
-    const discount = claim && { percent: claim.percent, destroyed: claim.destroyed, session_id: claim.sessionId, code: generateDiscountCode(claim.percent) }
     try {
       const res = await checkout({
         plan,
@@ -646,24 +628,12 @@ function SignupPage() {
             ? {}
             : { essence: brand.essence.trim(), help: brand.choice === 'ayuda', logo: brand.choice === 'tengo' ? logo : '' },
         kit: long ? { logo: kit.logo, colors: kit.colors, data: kit.data, palette: ['tengo', 'logo'].includes(kit.colors) ? kit.palette : [] } : undefined,
-        discount,
         visitor_id: trackerVisitorId(),
       })
       storeTokens(res)
       if (long) res.uploads = await uploadKit()
       saveDraft(null)
       markFormDone('register')
-      if (res.discount?.percent) {
-        submitRegistration({
-          session_id: claim.sessionId,
-          email: account.email.trim(),
-          commerce_type: (answers.sectors ?? []).join(','),
-          commerce_size: answers.companySize ?? '',
-          destroyed_count: claim.destroyed,
-          discount_percent: res.discount.percent,
-          discount_code: res.discount.code,
-        })
-      }
       setBusy(false)
       transition(1, () => setDone(res), { tone: 'good', text: 'Bienvenido a bordo.' })
     } catch (err) {
@@ -703,12 +673,6 @@ function SignupPage() {
                         next()
                       }}
                     >
-                      {claim && screen === 'choose' && (
-                        <p className="mt-4 rounded-xl border border-[var(--window-teal)]/40 bg-white/70 px-4 py-3 text-sm">
-                          Tu <strong className="text-[var(--window-teal)]">{claim.percent}% de descuento por 1 año</strong> del juego queda
-                          guardado en tu cuenta.
-                        </p>
-                      )}
                       <Body
                         screen={screen}
                         step={step}
@@ -1579,12 +1543,6 @@ function DoneCard({ done, name, email, className }) {
               <p className="mt-2 text-sm text-[var(--color-muted)]">
                 Te guardamos {done.site.host} para tu sitio web. Se construye cuando tu plan lo incluya.
               </p>
-            )}
-            {done.discount?.code && (
-              <div className="mt-6 rounded-xl border border-[var(--window-teal)]/40 bg-white/70 px-4 py-3">
-                <p className="font-mono text-xl font-bold">{done.discount.code}</p>
-                <p className="mt-1 text-sm text-[var(--color-muted)]">Tu {done.discount.percent}% del juego, guardado en tu cuenta.</p>
-              </div>
             )}
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href="/dashboard/" className="btn-solid">

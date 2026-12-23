@@ -3,7 +3,7 @@ import Logo from './components/ui/Logo.jsx'
 import { FAQ, LANDING_FACEBOOK, SERVICES, SITE } from './lib/seo.js'
 import { HIGHLIGHT, money, usePricing } from './lib/pricing.js'
 import { loadDraft } from './lib/signup.js'
-import { claimQuery, completedForm, readGameClaim } from './lib/visitor.js'
+import { completedForm } from './lib/visitor.js'
 
 // The landing for a visitor who comes back without having signed up
 // (lib/visitor.js → 'recurrente'). They already saw the long, animated story;
@@ -12,10 +12,8 @@ import { claimQuery, completedForm, readGameClaim } from './lib/visitor.js'
 // <details> for the questions — no starfield, no scroll stage, no
 // transitions. The full landing stays one link away (?vista=completa).
 //
-// It also remembers what this browser already did, and picks up from there:
-// a half-finished signup (lib/signup.js draft) becomes "sigue donde lo
-// dejaste", and a discount won in the game (lib/visitor.js claim) rides along
-// to the signup and shows on the prices.
+// It also remembers what this browser already did: a half-finished signup
+// (lib/signup.js draft) becomes "sigue donde lo dejaste".
 //
 // "Así que sí te interesa" is said out loud: recognizing a returning visitor
 // and showing them something else is itself something AndRho does for a
@@ -43,11 +41,10 @@ export default function ShortLanding() {
   // Signed up to the old waiting list: their spot is open now.
   const waitlisted = completedForm() === 'waitlist'
   const [draft] = useState(startedDraft)
-  const [claim] = useState(readGameClaim)
   const { plans } = usePricing()
   const first = (draft?.account?.name || '').trim().split(/\s+/)[0]
   const CTA = {
-    href: `/signup.html${claimQuery(claim)}`,
+    href: '/signup.html',
     label: draft ? 'Seguir mi registro' : 'Continuar',
   }
 
@@ -96,12 +93,6 @@ export default function ShortLanding() {
             Así que sí te interesa.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-[var(--color-ink-soft)]">{lead}</p>
-          {claim && (
-            <p className="mt-4 text-sm leading-relaxed">
-              Y tu <strong className="text-[var(--window-teal)]">{claim.percent}% de descuento por 1 año</strong> del juego sigue
-              guardado: va contigo al registro.
-            </p>
-          )}
           <p className="mt-6 rounded-xl border border-[var(--window-teal)]/40 bg-[var(--window-teal)]/8 px-4 py-3 text-sm leading-relaxed">
             <strong>¿Notaste el cambio?</strong> Este sitio te reconoció al volver y te muestra otra página. Con AndRho, tu sitio
             también puede hacerlo con tus clientes: hasta eso puedes controlar.
@@ -178,12 +169,11 @@ export default function ShortLanding() {
           </h2>
           <p className="mt-3 leading-relaxed text-[var(--color-ink-soft)]">
             Al mes, en quetzales. Hoy no te cobramos: tu cuenta se crea sin pago y te avisamos antes de activarlo.
-            {claim ? ` Con tu ${claim.percent}% del juego, el primer año queda así:` : ' Al registrarte te decimos cuál puedes sostener.'}
+            {' Al registrarte te decimos cuál puedes sostener.'}
           </p>
           <ul className="mt-4 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
             {plans.map((plan) => {
               const featured = plan.id === HIGHLIGHT
-              const price = claim ? Math.round(plan.price * (1 - claim.percent / 100)) : plan.price
               return (
                 <li key={plan.id} className="flex items-baseline justify-between gap-4 py-3">
                   <span>
@@ -197,8 +187,7 @@ export default function ShortLanding() {
                     <span className="mt-0.5 block text-sm text-[var(--color-ink-soft)]">{plan.tagline}</span>
                   </span>
                   <span className="shrink-0 text-right">
-                    {claim && <s className="mr-2 text-sm text-[var(--color-ink-soft)]">{money(plan.price)}</s>}
-                    <strong className="text-lg">{money(price)}</strong>
+                    <strong className="text-lg">{money(plan.price)}</strong>
                     <span className="text-sm text-[var(--color-ink-soft)]"> /mes</span>
                   </span>
                 </li>
