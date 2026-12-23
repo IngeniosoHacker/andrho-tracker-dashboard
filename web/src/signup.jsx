@@ -761,9 +761,24 @@ function SignupPage() {
   )
 }
 
+// Every screen has its own picture (images/registro/, scripts/redes-svg.py).
+const STEP_ART = {
+  sectors: 'sectores', companySize: 'tamano', salesMethods: 'como-vendes', restaurantExpiry: 'vencimientos',
+  'restaurantes.pedidos': 'pedidos', 'comercio.inventario': 'inventario', 'servicios.seguimiento': 'agenda',
+  'manufactura.produccion': 'produccion', 'logistica.seguimiento': 'envios', 'salud.expedientes': 'expedientes',
+  'otro.descripcion': 'tu-negocio', unsoldHandling: 'no-se-vende', hasWebsite: 'sitio-web', socialNetworks: 'redes',
+  messagingApps: 'mensajeria', management: 'administras', currentSoftware: 'software', satisfaction: 'satisfaccion',
+  satisfactionReason: 'por-que', painPoints: 'te-frena', improvement: 'mejorar', modules: 'modulos',
+  expectations: 'esperas', budget: 'presupuesto', planInterest: 'hasta-donde', contact: 'contacto',
+}
+const SCREEN_ART = {
+  choose: 'elegir', quick: 'rapida', brand: 'marca', logo: 'logo', colors: 'colores', data: 'datos',
+  people: 'personas', access: 'accesos', packages: 'paquetes', extras: 'complementos', account: 'cuenta',
+}
+
 function art(screen, step) {
-  if (step) return step.art
-  return { choose: 'scan', quick: 'paper', brand: 'beacon', logo: 'beacon', colors: 'target', data: 'paper', people: 'crew', access: 'crew', account: 'boarding' }[screen] ?? 'orbit'
+  if (step) return STEP_ART[step.id] ?? step.art
+  return SCREEN_ART[screen] ?? 'sectores'
 }
 
 function group(screen, step) {
@@ -1483,7 +1498,7 @@ function DoneCard({ done, name, email, className }) {
     <article aria-labelledby="done-title" className={`${CARD} ${className}`}>
       <div className="grid min-h-0 flex-1 grid-rows-[auto_1fr] md:grid-cols-[0.95fr_1.05fr] md:grid-rows-1">
         <div className="flex items-center justify-center bg-white/45 p-4 md:p-10">
-          <SurveyArt scene="aboard" className="h-[16svh] w-auto md:h-auto md:max-h-[60svh] md:w-full" />
+          <SurveyArt scene="final" className="h-[16svh] w-auto md:h-auto md:max-h-[60svh] md:w-full" />
         </div>
         <div className="flex min-h-0 overflow-y-auto p-6 sm:p-10 lg:p-14">
           <div className="my-auto w-full">
