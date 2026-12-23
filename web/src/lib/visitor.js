@@ -103,6 +103,34 @@ export function completedForm() {
   return read()?.form || ''
 }
 
+// The best discount this browser won in the landing's game, so a visitor who
+// left before claiming it still has it when they come back (ShortLanding
+// carries it to the signup in the same ?descuento=…&destruidos=…&partida=…
+// link the game uses; andrho-api checks it again).
+const CLAIM_KEY = 'andrho_game_claim'
+
+export function saveGameClaim({ percent, destroyedCount, sessionId }) {
+  if (!(percent > 0) || !sessionId) return
+  try {
+    const prev = JSON.parse(localStorage.getItem(CLAIM_KEY))
+    if (prev?.percent >= percent) return
+    localStorage.setItem(CLAIM_KEY, JSON.stringify({ percent, destroyedCount, sessionId, at: Date.now() }))
+  } catch {
+    // Storage blocked: the claim lives only in the game's link.
+  }
+}
+
+export function readGameClaim() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CLAIM_KEY))
+    return c?.percent > 0 && c.sessionId ? c : null
+  } catch {
+    return null
+  }
+}
+
+export const claimQuery = (c) => (c ? `?descuento=${c.percent}&destruidos=${c.destroyedCount}&partida=${c.sessionId}` : '')
+
 // Marks a form as completed by this visitor ('register').
 export function markFormDone(form) {
   const v = read() ?? { visits: 1, firstAt: Date.now(), lastAt: Date.now() }
