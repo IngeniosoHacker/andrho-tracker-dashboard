@@ -5,7 +5,7 @@ import Logo from './components/ui/Logo.jsx'
 import Field from './components/ui/form/Field.jsx'
 import { PasswordInput } from './components/ui/form/inputs.jsx'
 import { LockIcon, AlertIcon, SpinnerIcon } from './components/ui/icons.jsx'
-import { apiPost, storeTokens } from './lib/authApi.js'
+import { apiPost, storeTokens, goAfterLogin } from './lib/authApi.js'
 
 function AcceptInvitePage() {
   const token = new URLSearchParams(window.location.search).get('token') || ''
@@ -20,7 +20,7 @@ function AcceptInvitePage() {
     try {
       const data = await apiPost('/auth/accept-invite', { token, password })
       storeTokens(data)
-      window.location.href = '/dashboard/'
+      await goAfterLogin(data)
     } catch (err) {
       setError(err.status === 401 ? 'Este enlace de invitación ya no es válido o expiró.' : err.message)
     } finally {

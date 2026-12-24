@@ -6,7 +6,7 @@ import Navbar from './components/sections/Navbar.jsx'
 import Field from './components/ui/form/Field.jsx'
 import { TextInput, PasswordInput } from './components/ui/form/inputs.jsx'
 import { MailIcon, LockIcon, AlertIcon, SpinnerIcon } from './components/ui/icons.jsx'
-import { apiPost, storeTokens } from './lib/authApi.js'
+import { apiPost, storeTokens, goAfterLogin } from './lib/authApi.js'
 
 const HIGHLIGHTS = [
   {
@@ -32,7 +32,7 @@ function LoginPage() {
     try {
       const data = await apiPost('/auth/login', { email, password })
       storeTokens(data)
-      window.location.href = '/dashboard/'
+      await goAfterLogin(data)
     } catch (err) {
       setError(err.status === 401 ? 'Credenciales inválidas.' : err.message)
     } finally {
