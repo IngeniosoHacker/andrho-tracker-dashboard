@@ -9,25 +9,25 @@ import { apiGet } from './authApi.js'
 // with the catalog (internal/plans/catalog.go, site.go).
 const FALLBACK = {
   currency: 'GTQ',
+  annual_months: 11,
+  overage: {"dte_cents": 25, "orders_pack": 100, "orders_price": 99, "commands_pack": 100, "commands_price": 25, "grace_percent": 10, "grace_hours": 72},
   plans: [
-    { id: 'base', capabilities: { live_sale: false, fel: false, website: false, store: false, full_site: false }, name: 'Base', label: 'Simple', price: 120, tagline: 'Tu negocio en un panel, sin complicarte.',
-      includes: ['1 sucursal', '1 usuario', '3 sugerencias de AndRho al mes', 'Soporte: autoservicio'] },
-    { id: 'plataforma', capabilities: { live_sale: true, fel: true, website: false, store: false, full_site: false }, name: 'Plataforma', label: 'Básico', price: 349, tagline: 'Tus ventas y tus redes, en el mismo lugar.',
-      includes: ['1 sucursal', '2 usuarios', 'Factura electrónica FEL', 'Facebook e Instagram', 'Venta en vivo: aparta, confirma por Messenger y arma tus envíos', 'Tu propio WhatsApp: tus compradores ven tu nombre y tu número', '5 sugerencias de AndRho al mes', 'Soporte por chat'] },
-    { id: 'despegue', capabilities: { live_sale: true, fel: true, website: false, store: false, full_site: false }, name: 'Despegue', label: 'En crecimiento', price: 750, tagline: 'Lo esencial para dejar de decidir a ciegas.',
-      includes: ['3 sucursales', '6 usuarios', 'Factura electrónica FEL', 'Facebook e Instagram', 'Venta en vivo: aparta, confirma por Messenger y arma tus envíos', 'Tu propio WhatsApp: tus compradores ven tu nombre y tu número', 'WhatsApp: avisos y reportes', '1 tarea de Creators al mes', '10 sugerencias de AndRho al mes', 'Soporte por chat'] },
-    { id: 'en_orbita', capabilities: { live_sale: true, fel: true, website: true, store: true, full_site: false }, name: 'En órbita', label: 'Pro', price: 1200, tagline: 'Para crecer con cada área conectada.',
-      includes: ['6 sucursales', '15 usuarios', 'Factura electrónica FEL', 'Facebook e Instagram', 'Venta en vivo: aparta, confirma por Messenger y arma tus envíos', 'Tu propio WhatsApp: tus compradores ven tu nombre y tu número', 'WhatsApp: control total, 400 comandos al mes', 'Sitio web con tienda en línea (construcción y mantenimiento)', '2 tareas de Creators al mes', '30 sugerencias de AndRho al mes', 'Soporte por chat + 1 h en vivo'] },
-    { id: 'galaxy', capabilities: { live_sale: true, fel: true, website: true, store: true, full_site: true }, name: 'Galaxy', label: 'Ilimitado', price: 2990, tagline: 'Tu negocio completo. Nada se queda en tierra.',
-      includes: ['Sucursales ilimitadas', 'Usuarios ilimitados', 'Factura electrónica FEL', 'Facebook e Instagram', 'Venta en vivo: aparta, confirma por Messenger y arma tus envíos', 'Tu propio WhatsApp: tus compradores ven tu nombre y tu número', 'WhatsApp: control total, 1,500 comandos al mes y AndRho en tu propio número', 'Sitio pro: tienda, páginas por sucursal y blog (construcción y mantenimiento)', '4 tareas de Creators al mes', 'Sugerencias ilimitadas', 'Soporte por chat + 2 h en vivo'] },
+    {"id": "base", "capabilities": {"branches": 1, "digital_orders": 50, "dte": 100, "fel": true, "full_site": false, "live_sale": true, "store": false, "website": false}, "name": "Base", "label": "Un local", "price": 249, "tagline": "Tu negocio completo, en un local.", "includes": ["1 sucursal", "50 pedidos digitales al mes (WhatsApp y en vivo)", "100 facturas FEL al mes", "Usuarios ilimitados", "Todo el ERP: inventario, punto de venta, compras, finanzas, planilla, agenda y CRM", "Facebook e Instagram: 8 publicaciones al mes", "Venta en vivo y pedidos por WhatsApp", "Tu propio WhatsApp: tus compradores ven tu nombre y tu número", "AndRho por WhatsApp: 30 avisos y comandos al mes", "5 sugerencias de AndRho al mes", "Migración de tus datos: hasta 1,000 filas", "Soporte por chat"]},
+    {"id": "despegue", "capabilities": {"branches": 3, "digital_orders": 300, "dte": 250, "fel": true, "full_site": false, "live_sale": true, "store": false, "website": false}, "name": "Despegue", "label": "En crecimiento", "price": 499, "tagline": "De 2 a 4 locales, o venta en línea todos los días.", "includes": ["3 sucursales", "300 pedidos digitales al mes (WhatsApp y en vivo)", "250 facturas FEL al mes", "Usuarios ilimitados", "Todo el ERP: inventario, punto de venta, compras, finanzas, planilla, agenda y CRM", "Facebook e Instagram: 30 publicaciones al mes", "Venta en vivo y pedidos por WhatsApp", "Tu propio WhatsApp: tus compradores ven tu nombre y tu número", "AndRho por WhatsApp: 100 avisos y comandos al mes", "15 sugerencias de AndRho al mes", "Migración de tus datos: hasta 5,000 filas", "Soporte por chat"]},
+    {"id": "en_orbita", "capabilities": {"branches": 6, "digital_orders": 1000, "dte": 500, "fel": true, "full_site": false, "live_sale": true, "store": false, "website": false}, "name": "En órbita", "label": "Pro", "price": 899, "tagline": "Varios locales, cada uno con su encargado.", "includes": ["6 sucursales", "1,000 pedidos digitales al mes (WhatsApp y en vivo)", "500 facturas FEL al mes", "Usuarios ilimitados", "Todo el ERP: inventario, punto de venta, compras, finanzas, planilla, agenda y CRM", "Facebook e Instagram: 90 publicaciones al mes", "Venta en vivo y pedidos por WhatsApp", "Tu propio WhatsApp: tus compradores ven tu nombre y tu número", "AndRho por WhatsApp: 200 avisos y comandos al mes", "40 sugerencias de AndRho al mes", "Migración de tus datos: hasta 5,000 filas", "Soporte por chat con prioridad"]},
+    {"id": "galaxy", "capabilities": {"branches": 15, "digital_orders": 3000, "dte": 1000, "fel": true, "full_site": false, "live_sale": true, "store": false, "website": false}, "name": "Galaxy", "label": "Cadenas", "price": 1799, "tagline": "Tu cadena completa. Nada se queda en tierra.", "includes": ["15 sucursales", "3,000 pedidos digitales al mes (WhatsApp y en vivo)", "1,000 facturas FEL al mes", "Usuarios ilimitados", "Todo el ERP: inventario, punto de venta, compras, finanzas, planilla, agenda y CRM", "Facebook e Instagram: 200 publicaciones al mes", "Venta en vivo y pedidos por WhatsApp", "Tu propio WhatsApp: tus compradores ven tu nombre y tu número", "AndRho por WhatsApp: 300 avisos y comandos al mes, también en tu propio número", "100 sugerencias de AndRho al mes", "Migración de tus datos: hasta 5,000 filas", "Soporte por chat con prioridad y 30 min de llamada al mes"]},
+  ],
+  addons: [
+    {"feature_id": "sucursal_extra", "label": "Sucursal adicional", "detail": "Una sucursal más, con sus ventas, su inventario y su caja.", "price": 149, "capacity": true, "unit": "1 sucursal"},
+    {"feature_id": "pedidos_extra", "label": "100 pedidos digitales más", "detail": "Cien pedidos más al mes por WhatsApp y en vivo.", "price": 99, "capacity": true, "unit": "100 pedidos al mes"},
+    {"feature_id": "comandos_extra", "label": "100 avisos o comandos más", "detail": "Cien avisos o comandos más de AndRho por WhatsApp al mes.", "price": 25, "capacity": false, "unit": "100 al mes"},
+    {"feature_id": "creator_task", "label": "Tarea de Creators", "detail": "Un diseñador o programador hace una tarea para ti cada mes.", "price": 399, "capacity": false, "unit": "1 tarea al mes"},
+    {"feature_id": "soporte_llamada", "label": "Soporte por llamada", "detail": "Una hora al mes en llamada con una persona de AndRho.", "price": 175, "capacity": false, "unit": "1 hora al mes"},
   ],
   site_levels: [
-    { id: 'basico', label: 'Sitio web + SEO básico', setup: 1500, monthly: 150,
-      detail: 'Tu sitio en <nombre>.web.andrho.com, hecho por Creators y listo para Google.' },
-    { id: 'tienda', label: 'Sitio web con tienda en línea', setup: 2500, monthly: 150,
-      detail: 'Tu sitio y tu tienda: tus productos se venden en línea y aparecen en Google.' },
-    { id: 'pro', label: 'Sitio pro', setup: 4000, monthly: 150,
-      detail: 'Tienda, una página por sucursal y por servicio, y blog o landings de Creators.' },
+    {"id": "basico", "label": "Sitio web + SEO básico", "setup": 1500, "monthly": 199, "detail": "Tu sitio en <nombre>.web.andrho.com, hecho por Creators y listo para Google."},
+    {"id": "tienda", "label": "Sitio web con tienda en línea", "setup": 2500, "monthly": 199, "detail": "Tu sitio y tu tienda: tus productos se venden en línea y aparecen en Google."},
+    {"id": "pro", "label": "Sitio pro", "setup": 4000, "monthly": 199, "detail": "Tienda, una página por sucursal y por servicio, y blog o landings de Creators."},
   ],
 }
 
@@ -40,7 +40,7 @@ export const money = (n) => `Q${Number(n).toLocaleString('en-US')}`
 
 let cached = null
 
-// { plans, site_levels } — the fallback right away, the API's once it answers.
+// { plans, addons, site_levels, overage, annual_months } — the fallback right away, the API's once it answers.
 export function usePricing() {
   const [data, setData] = useState(cached ?? FALLBACK)
   useEffect(() => {
@@ -49,7 +49,7 @@ export function usePricing() {
     apiGet('/plans')
       .then((d) => {
         if (!d?.plans?.length) return
-        cached = { ...FALLBACK, ...d, site_levels: d.site_levels?.length ? d.site_levels : FALLBACK.site_levels }
+        cached = { ...FALLBACK, ...d, site_levels: d.site_levels?.length ? d.site_levels : FALLBACK.site_levels, addons: d.addons?.length ? d.addons : FALLBACK.addons }
         if (alive) setData(cached)
       })
       .catch(() => {})

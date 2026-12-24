@@ -22,22 +22,28 @@ export function billingCard(b, isOwner) {
   const testNote = b.test_amount ? `<p class="hint">Pagos de prueba: cada cobro es de ${q(b.test_amount)}, sin importar el plan.${b.sandbox ? ' Usa una tarjeta de prueba de Recurrente.' : ''}</p>` : '';
   const codeNote = b.code ? ` con el código <span class="mono">${esc(b.code)}</span>` : '';
   const siteDue = b.setup > 0 && !b.setup_paid;
-  const payBtn = (kind, label) => (isOwner && b.enabled ? `<button type="button" class="copy-btn" data-pay="${kind}">${esc(label)}</button>` : '');
+  const payBtn = (kind, label, interval = 'month') => (isOwner && b.enabled ? `<button type="button" class="copy-btn" data-pay="${kind}" data-interval="${interval}">${esc(label)}</button>` : '');
+  // The yearly payment: annual_months months for 12 (12 with a code).
+  const yearly = b.annual > 0 ? payBtn('plan', `Pagar el año: ${q(b.annual)}`, 'year') : '';
+  const yearlyNote = b.annual > 0 && b.enabled
+    ? `<p class="hint">Pago anual: ${q(b.annual)} por 12 meses${b.code ? ' (con tu código no se suma el mes gratis)' : ` (pagas ${b.annual_months} meses)`}.</p>` : '';
   let body;
   switch (b.status) {
     case 'comped':
       body = `<p>${pill('Sin costo', 'status-proceso')} Tu cuenta no tiene costo${codeNote}. No hay nada que pagar.</p>`;
       break;
     case 'active':
-      body = `<p>${pill('Al día', 'status-terminada')} Tu plan se cobra con tarjeta cada mes: ${q(b.monthly)}${codeNote}.</p>`;
+      body = b.billing_interval === 'year'
+        ? `<p>${pill('Al día', 'status-terminada')} Tu plan se cobra con tarjeta cada año: ${q(b.annual)}${codeNote}.</p>`
+        : `<p>${pill('Al día', 'status-terminada')} Tu plan se cobra con tarjeta cada mes: ${q(b.monthly)}${codeNote}.</p>`;
       break;
     case 'failed':
       body = `<p>${pill('Pago pendiente', 'status-rechazada')} El último cobro de tu tarjeta no pasó. Paga de nuevo para mantener tu plan.</p>
-        <p>${payBtn('plan', `Pagar ${q(b.monthly)} al mes con tarjeta`)}</p>`;
+        <p>${payBtn('plan', `Pagar ${q(b.monthly)} al mes con tarjeta`)} ${yearly}</p>${yearlyNote}`;
       break;
     default:
       body = `<p>Tu plan: <strong>${q(b.monthly)} al mes</strong>${codeNote}. ${b.enabled ? 'Actívalo con tu tarjeta; el cobro se repite cada mes.' : 'Todavía no cobramos: te avisaremos cuando puedas pagar aquí.'}</p>
-        <p>${payBtn('plan', 'Pagar con tarjeta')}</p>`;
+        <p>${payBtn('plan', `Pagar ${q(b.monthly)} al mes`)} ${yearly}</p>${yearlyNote}`;
   }
   if (siteDue && b.status !== 'comped') {
     body += `<p style="margin-top:14px">Construcción de tu sitio web: <strong>${q(b.setup)}</strong>, una sola vez.</p>
@@ -70,7 +76,7 @@ function returnURL() {
   return u.toString();
 }
 
-async function openPayment(kind, onDone) {
+async function openPayment(kind, onDone, interval = 'month') {
   const box = openDrawer(`
     <p class="eyebrow">Pago con tarjeta · Recurrente</p>
     <h1 class="drawer-title">${kind === 'setup' ? 'Construcción de tu sitio' : 'Activa tu plan'}</h1>
@@ -81,7 +87,7 @@ async function openPayment(kind, onDone) {
   const state = box.querySelector('#payState');
   let ch;
   try {
-    ch = await andrhoApi('/account/billing/checkout', { method: 'POST', body: JSON.stringify({ kind, return_url: returnURL() }) });
+    ch = await andrhoApi('/account/billing/checkout', { method: 'POST', body: JSON.stringify({ kind, interval, return_url: returnURL() }) });
   } catch (err) {
     state.className = 'form-error';
     state.textContent = err.message || 'No pudimos abrir el pago.';
@@ -89,7 +95,8 @@ async function openPayment(kind, onDone) {
   }
   localStorage.setItem(PENDING, ch.checkout_id);
   state.className = 'hint';
-  state.textContent = `${q(kind === 'setup' ? ch.setup : ch.monthly)}${kind === 'setup' ? ', una sola vez' : ' al mes'}${ch.test ? ' (prueba)' : ''}. Tus datos de tarjeta van directo a Recurrente.`;
+  const what = kind === 'setup' ? `${q(ch.setup)}, una sola vez` : ch.interval === 'year' ? `${q(ch.amount)} por el año` : `${q(ch.monthly)} al mes`;
+  state.textContent = `${what}${ch.test ? ' (prueba)' : ''}. Tus datos de tarjeta van directo a Recurrente.`;
   box.querySelector('#payLink').href = ch.checkout_url;
   box.querySelector('#payAlt').hidden = false;
   const frame = document.createElement('iframe');
@@ -116,7 +123,7 @@ async function openPayment(kind, onDone) {
         if (r.paid) {
           localStorage.removeItem(PENDING);
           box.innerHTML = `<p class="eyebrow">Pago con tarjeta</p><h1 class="drawer-title">✓ Pago recibido</h1>
-            <p>${kind === 'setup' ? 'La construcción de tu sitio está pagada.' : 'Tu plan está activo. El cobro se repite cada mes en tu tarjeta.'}</p>
+            <p>${kind === 'setup' ? 'La construcción de tu sitio está pagada.' : `Tu plan está activo. El cobro se repite cada ${ch.interval === 'year' ? 'año' : 'mes'} en tu tarjeta.`}</p>
             <button type="button" class="copy-btn" id="payClose">Listo</button>`;
           box.querySelector('#payClose').addEventListener('click', closeDrawer);
           onDone();
@@ -149,5 +156,5 @@ export async function resumeReturnedPayment() {
 }
 
 export function wireBilling(el, onDone) {
-  el.querySelectorAll('[data-pay]').forEach((btn) => btn.addEventListener('click', () => openPayment(btn.dataset.pay, onDone)));
+  el.querySelectorAll('[data-pay]').forEach((btn) => btn.addEventListener('click', () => openPayment(btn.dataset.pay, onDone, btn.dataset.interval)));
 }

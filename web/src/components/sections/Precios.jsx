@@ -2,17 +2,18 @@ import { useState } from 'react'
 import { LANDING_FACEBOOK } from '../../lib/seo.js'
 import { HIGHLIGHT, SITE_KINDS, includedSiteRank, money, siteOptionsFor, usePricing } from '../../lib/pricing.js'
 
-// How many of a plan's "includes" a closed card lists (the rest: "+N más").
-// FEL isn't one of them: it has its own badge on every card.
+// How many of a plan's "includes" a closed card lists (the rest: "+N más"):
+// the capacity that sets the plans apart (sucursales, pedidos, facturas)
+// comes first in the API's list.
 const SHOWN = 3
-const isFEL = (item) => item.includes('FEL')
 
-// Window view "precios": the five plans and the three kinds of website,
-// early in the story (most visitors never scroll past the first fifth of
-// the page). Prices come from andrho-api (lib/pricing.js). Clicking a plan
-// opens it: everything it includes and what each kind of site costs on it.
+// Window view "precios": the plans, the complementos and the three kinds of
+// website, early in the story (most visitors never scroll past the first
+// fifth of the page). Prices come from andrho-api (lib/pricing.js). Every
+// plan has all the software; they differ in capacity. Clicking a plan opens
+// it: everything it includes and what each kind of site costs on it.
 export default function Precios() {
-  const { plans, site_levels: sites } = usePricing()
+  const { plans, site_levels: sites, addons = [], annual_months: annualMonths = 11, overage } = usePricing()
   const [open, setOpen] = useState(null)
   const openPlan = plans.find((p) => p.id === open)
   // The rebrand leads with the first plan that sells on social media (Base
@@ -26,16 +27,16 @@ export default function Precios() {
         {redes ? 'Vende por redes desde' : 'Desde'} <span className="text-[var(--window-teal)]">{money((redes ?? plans[0]).price)}</span> al mes.
       </h2>
       <p className="mt-3 max-w-3xl text-sm leading-snug text-[var(--color-ink-soft)] sm:text-lg">
-        {redes && `Facebook, Instagram y venta en vivo vienen desde ${redes.name}, sin comisión por venta. `}
-        Toca un plan para ver todo lo que trae y qué sitio web te toca. Al registrarte te decimos cuál puedes sostener.
+        {redes && 'Sin comisión por venta. '}
+        Toca un plan para ver todo lo que trae. Al registrarte te decimos cuál puedes sostener.
       </p>
-      <FelNote plans={plans} />
+      <AllIncluded />
 
-      <ul className="mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-3 lg:grid-cols-5">
+      <ul className={`mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2 sm:gap-3 ${plans.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-5'}`}>
         {plans.map((plan) => {
           const featured = plan.id === HIGHLIGHT
           const isOpen = plan.id === open
-          const short = plan.includes.filter((item) => !isFEL(item))
+          const short = plan.includes
           const extra = short.length - SHOWN
           return (
             <li
@@ -61,7 +62,7 @@ export default function Precios() {
                   <span className="text-xl font-extrabold tracking-tight lg:text-3xl">{money(plan.price)}</span>
                   <span className="text-sm text-[var(--color-ink-soft)]"> /mes</span>
                 </p>
-                <FelBadge plan={plan} />
+                <AnnualBadge plan={plan} months={annualMonths} />
                 <p className="mt-1 hidden text-sm leading-snug text-[var(--color-ink-soft)] lg:block">{plan.tagline}</p>
                 <ul className="mt-3 hidden space-y-1 border-t border-[var(--window-line)] pt-3 text-[13px] leading-snug lg:block">
                   {short.slice(0, SHOWN).map((item) => (
@@ -94,6 +95,8 @@ export default function Precios() {
           <PlanDetail plan={openPlan} plans={plans} sites={sites} />
         </div>
       )}
+
+      <Complementos addons={addons} overage={overage} />
 
       <SiteKinds plans={plans} sites={sites} />
 
@@ -130,12 +133,6 @@ function PlanDetail({ plan, plans, sites }) {
             </li>
           ))}
         </ul>
-        {!hasFEL(plan) && (
-          <p className="mt-3 rounded-xl border border-[var(--window-line)] p-3 text-[13px] leading-snug">
-            <strong>Sin factura electrónica FEL.</strong> Es para negocios que todavía no facturan: no pagas por algo
-            que aún no usas. Cuando te formalices, subes a {plans.find(hasFEL)?.name ?? 'el siguiente plan'} y sigues con tus mismos datos.
-          </p>
-        )}
       </div>
       <div>
         <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)]">
@@ -226,33 +223,60 @@ function SiteKinds({ plans, sites }) {
   )
 }
 
-const hasFEL = (plan) => Boolean(plan.capabilities?.fel)
-
-// Every card says where it stands on FEL: it's what separates Base from the
-// rest, and where AndRho differs from the local POS systems (they charge
-// for invoicing from their cheapest plan).
-function FelBadge({ plan }) {
-  const on = hasFEL(plan)
+// What every plan has, once: the plans differ only in capacity.
+function AllIncluded() {
   return (
-    <span
-      className={`col-span-2 mt-1.5 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider ${on ? 'bg-[var(--window-teal)] text-[var(--night)]' : 'border border-[var(--window-line)] text-[var(--color-ink-soft)]'}`}
-    >
-      {on ? '✓ Factura FEL incluida' : 'Sin FEL · aún no facturas'}
+    <p className="mt-3 max-w-4xl rounded-2xl border border-[var(--window-teal)] px-4 py-2.5 text-sm leading-snug sm:text-base">
+      <strong>Todo el software en todos los planes:</strong> usuarios ilimitados, el ERP completo, factura electrónica FEL,
+      Facebook e Instagram, venta en vivo y pedidos por WhatsApp. Cambian las sucursales, los pedidos y las facturas
+      de cada mes.
+    </p>
+  )
+}
+
+// Every card says what the yearly payment costs (months charged for 12).
+function AnnualBadge({ plan, months }) {
+  return (
+    <span className="col-span-2 mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-[var(--window-teal)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--night)]">
+      Anual: {money(plan.price * months)} · {12 - months} mes gratis
     </span>
   )
 }
 
-// The FEL line under the heading: Base is for businesses that don't invoice
-// yet; FEL comes with the plan they move to when they formalize.
-function FelNote({ plans }) {
-  const first = plans.find(hasFEL)
-  const base = plans.find((p) => !hasFEL(p))
-  if (!first || !base) return null
+// The complementos, the same on every plan: what adds capacity or uses
+// someone's hours. Sucursales and pedidos never cost more than moving up.
+function Complementos({ addons, overage }) {
+  if (!addons.length) return null
   return (
-    <p className="mt-3 max-w-4xl rounded-2xl border border-[var(--window-teal)] px-4 py-2.5 text-sm leading-snug sm:text-base">
-      <strong>¿Todavía no facturas?</strong> Empieza con {base.name} ({money(base.price)}) sin pagar factura
-      electrónica. Otros sistemas te la cobran desde su plan más barato. Cuando te formalices, la factura FEL viene
-      incluida desde {first.name}.
-    </p>
+    <section aria-labelledby="complementos-title" className="mt-6">
+      <h3 id="complementos-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">
+        Complementos, iguales en todos los planes
+      </h3>
+      <p className="mt-1 max-w-3xl text-sm text-[var(--color-ink-soft)]">
+        Solo se paga aparte lo que suma capacidad o el trabajo de una persona. Las sucursales y los pedidos extra nunca
+        cuestan más que pasar al plan siguiente.
+      </p>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {addons.map((a) => (
+          <li key={a.feature_id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white/70 px-4 py-3 text-[13px] leading-snug">
+            <span>
+              <strong className="block text-sm">{a.label}</strong>
+              <span className="text-[var(--color-ink-soft)]">{a.detail}</span>
+            </span>
+            <span className="shrink-0 text-right">
+              <strong className="text-base">{money(a.price)}</strong>
+              <span className="block text-[11px] text-[var(--color-ink-soft)]">al mes</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {overage && (
+        <p className="mt-2 text-[12px] leading-snug text-[var(--color-ink-soft)]">
+          ¿Te pasas de tus facturas o pedidos? Tus ventas nunca se detienen: la factura FEL extra cuesta Q
+          {(overage.dte_cents / 100).toFixed(2)} y los pedidos van en paquetes de {overage.orders_pack} por{' '}
+          {money(overage.orders_price)}.
+        </p>
+      )}
+    </section>
   )
 }

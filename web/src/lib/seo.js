@@ -115,7 +115,7 @@ const FAQ_REDES = [
   },
   {
     q: '¿Qué plan necesito para vender por redes?',
-    a: 'Plataforma o uno superior: ahí empiezan Facebook e Instagram y la venta en vivo. El plan Base no los incluye. AndRho no cobra comisión por venta.',
+    a: 'Cualquiera: Facebook, Instagram, la venta en vivo y los pedidos por WhatsApp vienen en todos los planes, desde Base. Los planes cambian en sucursales, pedidos y facturas al mes. AndRho no cobra comisión por venta.',
   },
 ]
 
@@ -256,7 +256,7 @@ export function jsonLd() {
         description: SITE.description,
         audience,
         featureList: [
-          'Se adapta a negocios de cualquier tipo y tamaño, con planes de una sucursal a ilimitadas',
+          'Se adapta a negocios de cualquier tipo y tamaño, con planes de una a 15 sucursales y todo el software en cada uno',
           'Unificación de los datos del ERP y del marketing en un solo panel',
           'Análisis constante con modelos estadísticos y matemáticos',
           'Interpretación de resultados en lenguaje claro con inteligencia artificial',

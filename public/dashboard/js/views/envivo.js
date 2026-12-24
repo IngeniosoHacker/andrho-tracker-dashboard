@@ -71,7 +71,7 @@ export default {
       return;
     }
     if (!status.plan_allows) {
-      el.innerHTML = emptyState('La venta en vivo viene desde el plan Plataforma',
+      el.innerHTML = emptyState('La venta en vivo viene en todos los planes',
         'AndRho aparta con el primer comentario, le pregunta al comprador por Messenger con botones Sí/No, arma tus tarjetas de envío y publica lo que no se vendió. <a href="#/configuracion">Ver planes</a>', '🎥');
       return;
     }
