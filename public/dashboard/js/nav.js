@@ -22,6 +22,8 @@ export const ICONS = {
   panel: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/>'),
   personal: icon('<path d="M4 15a8 8 0 0 1 16 0"/><path d="M2.5 15h19"/><path d="M12 7v3"/><path d="M8 21h8"/><path d="M12 15v6"/>'),
   envivo: icon('<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/>'),
+  cuentas: icon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0"/><path d="M14.5 9h4M14.5 12.5h4"/>'),
+  codigos: icon('<path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1.5"/><path d="M10 15l5-5"/>'),
   search: icon('<circle cx="11" cy="11" r="6.5"/><path d="M20.5 20.5L16 16"/>')
 };
 
@@ -48,6 +50,8 @@ export const NAV = [
 export const STAFF_NAV = [
   { key: 'creators', label: 'Creators', section: 'creators', staff: 'creator' },
   { key: 'andrho', label: 'Métricas AndRho', icon: 'admin', section: 'andrho', staff: 'admin' },
+  { key: 'clientes-andrho', label: 'Clientes AndRho', icon: 'cuentas', section: 'andrho', staff: 'admin' },
+  { key: 'codigos', label: 'Códigos de descuento', icon: 'codigos', section: 'andrho', staff: 'admin' },
   { key: 'tokens', label: 'Tokens Usage', section: 'tokens', staff: 'admin' }
 ];
 
