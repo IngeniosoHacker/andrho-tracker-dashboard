@@ -43,7 +43,7 @@ function Block({ b }) {
     return (
       <div className="mt-6 overflow-x-auto rounded-2xl border border-[var(--window-line)] bg-white">
         <table className="w-full min-w-[34rem] text-left text-sm">
-          <thead className="bg-[var(--color-canvas-soft)] font-mono text-xs uppercase tracking-widest text-[var(--color-muted)]">
+          <thead className="bg-[var(--color-canvas-soft)] text-sm font-semibold text-[var(--color-ink-soft)]">
             <tr>
               {b.table.head.map((h) => (
                 <th key={h} className="px-4 py-3 font-medium">

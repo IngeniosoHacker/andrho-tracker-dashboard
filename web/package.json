@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node ../scripts/build-articles.mjs && vite",
+    "prebuild": "node ../scripts/build-articles.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },

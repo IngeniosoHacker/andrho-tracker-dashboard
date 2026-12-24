@@ -4,6 +4,7 @@ slug: big-data-para-empresas
 description: Netflix, Amazon, Walmart y UPS deciden con datos y les funciona. Qué hicieron, cuánto cuesta un departamento de datos propio y cómo una pyme en Guatemala puede tener lo mismo sin contratarlo.
 keywords: big data para pymes, ciencia de datos para empresas, casos de éxito big data, análisis de datos guatemala
 tags: Datos, Big data, Pymes
+date: 2026-10-11
 author: Equipo AndRho
 status: publicado
 ---
@@ -72,7 +73,7 @@ AndRho es una plataforma que hace el trabajo de ese departamento para tu negocio
 - **Los analiza de forma constante** con modelos estadísticos y matemáticos reales: tendencias, demanda, rotación de inventario, comportamiento de tus clientes. Ese es el trabajo del científico de datos.
 - **Te lo explica en lenguaje claro** y te sugiere qué hacer. La inteligencia artificial traduce los resultados, y tú decides si aceptas cada sugerencia. Ese es el trabajo del analista.
 
-Sin contratar a nadie y sin montar servidores. Y como está construido sobre [software libre](/articulos/software-libre.html), tus datos siempre son tuyos.
+Sin contratar a nadie y sin montar servidores. Y como está construido sobre software libre (Odoo), tus datos siempre son tuyos.
 
 ## ¿Mi negocio tiene suficientes datos?
 
@@ -104,6 +105,6 @@ No. AndRho se conecta a las herramientas que ya usas y, si no tienes un sistema,
 
 No. En AndRho, los modelos estadísticos analizan y la IA explica y sugiere. **Nada se ejecuta sin tu aprobación.**
 
-## Súbete antes del despegue
+## Decide con datos desde este mes
 
-AndRho está en beta y lo construimos a la vista, commit por commit. Si quieres que tu negocio decida con datos como las empresas más grandes del mundo, pero sin su presupuesto, [continúa aquí](/signup.html). Los que se suben primero, despegan primero.
+Si quieres que tu negocio decida con datos como las empresas más grandes del mundo, pero sin su presupuesto, [continúa aquí](/signup.html). Los planes de AndRho van desde Q249 al mes, con usuarios ilimitados; mira el detalle en [precios](/#precios).

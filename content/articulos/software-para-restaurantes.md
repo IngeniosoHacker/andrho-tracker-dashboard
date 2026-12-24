@@ -4,6 +4,7 @@ slug: software-para-restaurantes
 description: Qué debe tener un software para restaurantes, cómo el análisis de datos baja el costo de alimentos y las mermas, y por qué un restaurante sin datos cocina a ciegas.
 keywords: software para restaurantes, sistema para restaurantes guatemala, control de inventario restaurante, reducir mermas restaurante
 tags: Restaurantes, Datos, Operación
+date: 2026-10-11
 author: Equipo AndRho
 status: publicado
 ---
@@ -105,4 +106,4 @@ Midiendo lo que se tira, usando primero lo que vence primero, ajustando las comp
 
 ## Que tu restaurante no se quede en tierra
 
-AndRho está en beta y los restaurantes son uno de los giros para los que lo estamos construyendo. Si quieres que tu restaurante decida con datos, [continúa aquí](/signup.html) y cuéntanos cómo trabajas: lo adaptamos a tu cocina, no al revés. Es gratis mientras dure la beta.
+Si quieres que tu restaurante decida con datos, [continúa aquí](/signup.html) y cuéntanos cómo trabajas: lo adaptamos a tu cocina, no al revés. Los planes van desde Q249 al mes, con usuarios ilimitados.

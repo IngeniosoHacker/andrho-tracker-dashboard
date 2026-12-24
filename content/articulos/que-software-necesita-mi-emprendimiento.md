@@ -4,6 +4,7 @@ slug: que-software-necesita-mi-emprendimiento
 description: Qué herramientas necesita un emprendimiento en cada etapa (empezar, ordenarse, crecer), las señales de que ya necesitas un ERP y cinco errores comunes al elegir software en Guatemala.
 keywords: que software necesita mi emprendimiento, software para emprendedores, herramientas para emprender, cuando necesito un erp
 tags: Emprendimiento, Software, Guía
+date: 2026-10-11
 author: Equipo AndRho
 status: publicado
 ---
@@ -68,7 +69,7 @@ Si te identificas con dos o más, tu negocio ya está pagando el costo de no ten
 
 ### 1. Elegir por precio y no por lo que te cuesta salir
 
-Una licencia barata puede salir carísima si tus datos quedan atrapados en un formato cerrado. Antes de contratar, pregunta cómo exportas toda tu información. Te lo contamos a fondo en [por qué tu empresa no debería alquilar su propio sistema](/articulos/software-libre.html).
+Una licencia barata puede salir carísima si tus datos quedan atrapados en un formato cerrado. Antes de contratar, pregunta cómo exportas toda tu información. El software libre (como Odoo) te da esa salida: el sistema y tus datos no dependen de un solo proveedor.
 
 ### 2. Comprar para la empresa que no eres
 
@@ -117,4 +118,4 @@ Lo justo para que el tiempo y el dinero que te ahorra sean mayores que lo que pa
 
 ## Que tu emprendimiento despegue con lo que necesita
 
-AndRho está en beta y es gratis mientras dure. [Continúa aquí](/signup.html), responde unas preguntas sobre tu negocio y te diremos qué paquete te conviene. Los que se suben primero, despegan primero.
+[Continúa aquí](/signup.html), responde unas preguntas sobre tu negocio y te diremos qué plan te conviene. Los planes van desde Q249 al mes, con usuarios ilimitados; mira el detalle en [precios](/#precios).

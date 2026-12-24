@@ -4,6 +4,7 @@ slug: ventas-en-linea
 description: Cómo funciona vender por redes sociales, lives, WhatsApp y tienda en línea; qué datos le dan valor a cada venta y cuánto le cuesta a un negocio no tener sus canales integrados ni automatizados.
 keywords: ventas en linea, vender por redes sociales, automatizar ventas por whatsapp, comercio electronico pymes
 tags: Ventas en línea, Automatización, Marketing
+date: 2026-10-11
 author: Equipo AndRho
 status: publicado
 ---
@@ -108,4 +109,4 @@ Sí, por los canales oficiales de WhatsApp Business: confirmaciones, recordatori
 
 ## Súbete antes de la próxima temporada alta
 
-AndRho está en beta. Si vendes en línea y quieres que tus canales trabajen juntos, [continúa aquí](/signup.html): cuéntanos de tu negocio y armamos lo que necesita. Es gratis mientras dure la beta.
+Si vendes en línea y quieres que tus canales trabajen juntos, [continúa aquí](/signup.html): cuéntanos de tu negocio y armamos lo que necesita. Los planes van desde Q249 al mes, con usuarios ilimitados.

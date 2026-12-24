@@ -10,7 +10,7 @@ export default function ArticleCard({ article, dark = false }) {
         dark ? 'border-white/12 bg-white/[0.04] hover:border-white/35' : 'border-[var(--window-line)] bg-white/80 hover:border-[var(--color-ink-soft)]'
       }`}
     >
-      <p className={`font-mono text-xs uppercase tracking-[0.2em] ${dark ? 'text-white/45' : 'text-[var(--color-muted)]'}`}>
+      <p className={`text-sm font-semibold ${dark ? 'text-white/60' : 'text-[var(--color-ink-soft)]'}`}>
         {article.tags[0] || 'Artículo'} · {article.readingMinutes} min
       </p>
       <h3 className="mt-3 font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{article.title}</h3>
