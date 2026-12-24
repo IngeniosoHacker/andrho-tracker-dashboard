@@ -2,8 +2,55 @@
 // andrho-api's /account/me/preferences, so they follow them to any device).
 // Each card loads on its own; one that has no data (no ERP, no tracker
 // yet) says so instead of breaking the page.
-import { andrhoApi, siteApi, esc, fmtNum, fmtMoney, session } from '../core.js';
-import { erpStatus, onErpStatus } from '../erpstatus.js';
+import { andrhoApi, siteApi, esc, fmtNum, fmtMoney, session, hasFeature } from '../core.js';
+import { erpStatus, onErpStatus, openErp } from '../erpstatus.js';
+
+// Accesos directos: the modules the business works in every day, one tap
+// from Inicio. The point of sale (when its ERP has registers: it lands on
+// Odoo's point of sale, logged in) and the live sales (when the business
+// turned them on: the live on air, or organizing the next one).
+const POS_PATH = '/odoo/action-point_of_sale.action_pos_config_kanban';
+
+async function loadShortcuts(box) {
+  const tiles = [];
+  const [pos, lives] = await Promise.all([
+    erpStatus().then((st) => (st && st.state === 'listo' ? andrhoApi('/erp/branches') : null)).catch(() => null),
+    hasFeature('live_sale') ? andrhoApi('/live/sessions').catch(() => ({ lives: [] })) : null
+  ]);
+  const registers = (pos && pos.points_of_sale) || [];
+  if (registers.length) {
+    const open = registers.filter((p) => p.open);
+    const sales = registers.reduce((n, p) => n + (p.sales_today || 0), 0);
+    tiles.push({
+      key: 'pos', icon: '🧾', title: 'Punto de venta',
+      sub: open.length ? `${open.length === 1 ? `Caja ${open[0].name} abierta` : `${open.length} cajas abiertas`} · ${fmtMoney(sales)} hoy`
+        : `${registers.length === 1 ? registers[0].name : `${registers.length} cajas`} · cerrada${registers.length === 1 ? '' : 's'}`,
+      cta: open.length ? 'Ir a vender' : 'Abrir caja'
+    });
+  }
+  if (lives) {
+    const list = lives.lives || [];
+    const onAir = list.find((l) => l.status === 'live');
+    const ready = list.find((l) => l.status === 'ready');
+    if (onAir) tiles.push({ key: 'live', icon: '🔴', title: 'Estás en vivo', sub: onAir.name, cta: 'Volver al live', href: '#/envivo/vivo', hot: true });
+    else if (ready) tiles.push({ key: 'live', icon: '🎥', title: 'Tu próximo live', sub: ready.name, cta: 'Empezar', href: '#/envivo/vivo' });
+    else tiles.push({ key: 'live', icon: '🎥', title: 'Venta en vivo', sub: 'Arma tu próximo live con tus productos', cta: 'Organizar un live', href: '#/envivo/organizar' });
+    tiles.push({ key: 'envios', icon: '📦', title: 'Envíos de tus lives', sub: 'Tarjetas de envío de lo que se vendió', cta: 'Ver envíos', href: '#/envivo/tarjetas' });
+  }
+  if (!tiles.length || !box.isConnected) return;
+  box.innerHTML = `<p class="eyebrow" style="margin:0 0 8px">Accesos directos</p>
+    <div class="shortcuts">${tiles.map((t) => `
+      <${t.href ? `a href="${t.href}"` : 'button type="button"'} class="shortcut${t.hot ? ' is-hot' : ''}" data-shortcut="${t.key}">
+        <span class="shortcut-icon" aria-hidden="true">${t.icon}</span>
+        <span class="shortcut-text"><strong>${esc(t.title)}</strong><span>${esc(t.sub)}</span></span>
+        <span class="shortcut-cta">${esc(t.cta)} →</span>
+      </${t.href ? 'a' : 'button'}>`).join('')}
+    </div>`;
+  box.hidden = false;
+  box.querySelector('[data-shortcut="pos"]')?.addEventListener('click', () => {
+    openErp(POS_PATH).catch((err) => alert(`No pudimos abrir tu punto de venta: ${err.message}`));
+  });
+}
 
 const WIDGETS = {
   ventas_hoy: {
@@ -127,6 +174,7 @@ function render(el) {
       <p class="welcome">Hola${name ? ', ' + esc(name.split(' ')[0]) : ''}.</p>
       <button type="button" class="copy-btn" id="homeEdit">Personalizar</button>
     </div>
+    <div id="homeShortcuts" class="home-shortcuts" hidden></div>
     <div class="kpi-grid home-grid">${cardsHtml(keys)}</div>
     <div class="card home-editor" id="homeEditor" hidden>
       <h2>Lo que quieres ver primero</h2>
@@ -140,6 +188,7 @@ function render(el) {
       <button type="button" class="primary-btn" id="homeSave">Guardar</button>
     </div>
   `;
+  loadShortcuts(el.querySelector('#homeShortcuts'));
   el.querySelectorAll('[data-widget]').forEach(fill);
   const editor = el.querySelector('#homeEditor');
   el.querySelector('#homeEdit').addEventListener('click', () => { editor.hidden = !editor.hidden; });
