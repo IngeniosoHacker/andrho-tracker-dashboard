@@ -62,13 +62,9 @@ export default function Progreso({ cta = true }) {
   }, [])
 
   return (
-    <section id="progreso" aria-labelledby="progreso-title" className="relative z-10 bg-black px-6 py-24 text-white lg:px-10 lg:py-32">
+    <section id="progreso" aria-labelledby="progreso-title" className="relative z-10 bg-black px-6 py-16 text-white lg:px-10 lg:py-24">
       <div className="mx-auto max-w-6xl">
-        <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.25em] text-white/50">
-          <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-[var(--mint)]" />
-          Beta abierta · código público
-        </p>
-        <h2 id="progreso-title" className="mt-4 max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
+        <h2 id="progreso-title" className="max-w-3xl font-display text-4xl font-bold leading-[1.02] tracking-tight sm:text-6xl">
           No confíes en la palabra, confía en el commit.
         </h2>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-white/65">

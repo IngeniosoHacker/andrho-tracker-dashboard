@@ -26,7 +26,7 @@ function ArticlePage({ article }) {
         <article className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/15 bg-[var(--window-bg)] text-[var(--color-ink)] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]">
           <header className="grid items-center gap-6 bg-white/45 p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] lg:p-14">
             <div>
-              <nav aria-label="Ruta" className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">
+              <nav aria-label="Ruta" className="text-base text-[var(--color-ink-soft)]">
                 <a href="/" className="hover:underline">
                   AndRho
                 </a>{' '}

@@ -29,7 +29,6 @@ function IndustryPage({ i }) {
         <article className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/15 bg-[var(--window-bg)] text-[var(--color-ink)] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]">
           <header className="grid items-center gap-6 bg-white/45 p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] lg:p-14">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">AndRho para {i.name}</p>
               <h1 className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] sm:text-5xl lg:text-6xl">{i.title}</h1>
               <p className="mt-5 text-lg leading-relaxed text-[var(--color-ink-soft)]">{i.answer}</p>
               <a href="/signup.html" className="mt-7 inline-flex h-12 items-center rounded-[0.6rem] bg-[var(--color-ink)] px-6 font-bold text-white hover:opacity-90">
