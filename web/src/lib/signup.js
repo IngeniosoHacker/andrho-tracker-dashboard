@@ -160,3 +160,41 @@ export function saveDraft(value) {
     // Storage blocked: the signup just won't resume.
   }
 }
+
+// The suggested modules that cost apart from the plan, and the add-on each
+// brings: the website (built once + its upkeep; basic unless another level
+// is picked) and Creators (one task a month).
+export const SITE_ADDONS = ['sitio_basico', 'sitio_tienda', 'sitio_pro']
+export const PRICED_MODULES = ['sitio_web', 'creators']
+
+export function addonsForModules(modules, addons) {
+  const next = { ...addons }
+  if (modules.includes('sitio_web')) {
+    if (!SITE_ADDONS.some((id) => next[id])) next.sitio_basico = 1
+  } else for (const id of SITE_ADDONS) delete next[id]
+  if (modules.includes('creators')) next.creator_task = next.creator_task || 1
+  else delete next.creator_task
+  return next
+}
+
+// What the add-ons add to the plan, from GET /plans' list prices:
+// { monthly, once, lines: [{ key, label, monthly, once }] }. The next
+// screen prices it again (POST /plans/quote) with the plan's own rules.
+export function extrasPrice(addons, pricing) {
+  const out = { monthly: 0, once: 0, lines: [] }
+  for (const [id, qty] of Object.entries(addons)) {
+    if (!qty) continue
+    const site = (pricing.site_levels ?? []).find((l) => (l.feature_id || `sitio_${l.id}`) === id)
+    if (site) {
+      out.monthly += site.monthly
+      out.once += site.setup
+      out.lines.push({ key: 'sitio_web', label: site.label, monthly: site.monthly, once: site.setup })
+      continue
+    }
+    const a = (pricing.addons ?? []).find((x) => x.feature_id === id)
+    if (!a) continue
+    out.monthly += a.price * qty
+    out.lines.push({ key: id === 'creator_task' ? 'creators' : id, label: qty > 1 ? `${a.label} × ${qty}` : a.label, monthly: a.price * qty, once: 0 })
+  }
+  return out
+}

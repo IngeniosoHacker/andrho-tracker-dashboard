@@ -25,9 +25,9 @@ const FALLBACK = {
     {"feature_id": "soporte_llamada", "label": "Soporte por llamada", "detail": "Una hora al mes en llamada con una persona de AndRho.", "price": 175, "capacity": false, "unit": "1 hora al mes"},
   ],
   site_levels: [
-    {"id": "basico", "label": "Sitio web + SEO básico", "setup": 1500, "monthly": 199, "detail": "Tu sitio en <nombre>.web.andrho.com, hecho por Creators y listo para Google."},
-    {"id": "tienda", "label": "Sitio web con tienda en línea", "setup": 2500, "monthly": 199, "detail": "Tu sitio y tu tienda: tus productos se venden en línea y aparecen en Google."},
-    {"id": "pro", "label": "Sitio pro", "setup": 4000, "monthly": 199, "detail": "Tienda, una página por sucursal y por servicio, y blog o landings de Creators."},
+    {"id": "basico", "feature_id": "sitio_basico", "label": "Sitio web + SEO básico", "setup": 1500, "monthly": 199, "detail": "Tu sitio en <nombre>.web.andrho.com, hecho por Creators y listo para Google."},
+    {"id": "tienda", "feature_id": "sitio_tienda", "label": "Sitio web con tienda en línea", "setup": 2500, "monthly": 199, "detail": "Tu sitio y tu tienda: tus productos se venden en línea y aparecen en Google."},
+    {"id": "pro", "feature_id": "sitio_pro", "label": "Sitio pro", "setup": 4000, "monthly": 199, "detail": "Tienda, una página por sucursal y por servicio, y blog o landings de Creators."},
   ],
 }
 

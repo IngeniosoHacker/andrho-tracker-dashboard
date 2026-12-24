@@ -8,6 +8,23 @@ import {
 } from '../core.js';
 import { renderMetaConnection } from '../metaconnect.js';
 import { renderPedidos } from './pedidos.js';
+import { loadWhatsAppBusiness } from './whatsapp_business.js';
+import { lockedCard } from '../core.js';
+
+// What each tab does, shown instead of empty data until what it needs is
+// connected: the Facebook page (Meta) or the store's WhatsApp number.
+const TAB_INFO = {
+  publicaciones: ['page', 'Publica en Facebook e Instagram desde tu inventario', 'AndRho te sugiere qué publicar y cuándo; al aprobarlo lo publica o lo programa en tu página y tu Instagram.'],
+  pedidos: ['whatsapp', 'Pedidos por WhatsApp', 'Arma ventas con tus productos y sus opciones; tus clientes piden desde un enlace y el pedido llega a tu WhatsApp y a tu ERP.'],
+  catalogo: ['page', 'Tu catálogo de Meta, al día', 'Tus productos del ERP en el catálogo de Facebook, Instagram y WhatsApp, con precio y existencia sincronizados.'],
+  metricas: ['page', 'Qué publicaciones te funcionan', 'Interacciones por publicación, por formato y por día, para publicar cuando tu público responde.'],
+  envivo: ['page', 'Venta en vivo', 'Organiza tu live, síguelo en tiempo real y publica lo que no se vendió.'],
+  bandeja: ['page', 'Tus mensajes en un solo lugar', 'Los mensajes de Facebook e Instagram junto a tus clientes y pedidos.']
+};
+const NEEDS = {
+  page: ['Se activa al conectar tu página de Facebook', '<button type="button" class="primary-btn" data-unlock-page>Conectar mi página</button>'],
+  whatsapp: ['Se activa al conectar tu WhatsApp', '<a class="primary-btn" href="#/configuracion">Conectar mi WhatsApp</a> <button type="button" class="link-btn" data-anyway>Preparar mis ventas de todos modos</button>']
+};
 
 const apiMsg = (err) => (err.data && err.data.message) || err.message;
 
@@ -49,7 +66,9 @@ export default {
         <p style="text-align:center"><a class="primary-btn" href="#/configuracion">Ver planes</a></p></div>`;
       return;
     }
-    this.status = await andrhoApi('/social/status');
+    const [status, wa] = await Promise.all([andrhoApi('/social/status'), loadWhatsAppBusiness()]);
+    this.status = status;
+    this.waConnected = Boolean(wa && wa.connected);
     const T = tabs();
     const start = T.some((t) => t.key === sub) ? sub : 'publicaciones';
     el.innerHTML = `
@@ -87,6 +106,19 @@ export default {
     setSubRoute('facebook', tab);
     const panel = this.el.querySelector('#fbPanel');
     panel.innerHTML = '<p class="loading-state">cargando…</p>';
+    const info = TAB_INFO[tab];
+    const ready = { page: (this.status.pages || []).some((p) => p.selected), whatsapp: this.waConnected };
+    if (info && !ready[info[0]] && !this.anyway?.[tab]) {
+      const [eyebrow, actions] = NEEDS[info[0]];
+      panel.innerHTML = lockedCard({ eyebrow, title: info[1], body: info[2], actions: roleAtLeast('admin') ? actions : '<p class="hint">Un administrador de tu cuenta puede conectarlo.</p>' });
+      panel.querySelector('[data-unlock-page]')?.addEventListener('click', () => {
+        const box = this.el.querySelector('#fbSetup');
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        box.querySelector('button, a')?.focus();
+      });
+      panel.querySelector('[data-anyway]')?.addEventListener('click', () => { this.anyway = { ...this.anyway, [tab]: true }; this.show(tab); });
+      return;
+    }
     try {
       if (tab === 'marketplace') await this.marketplace(panel);
       else if (tab === 'pedidos') await renderPedidos(panel);
