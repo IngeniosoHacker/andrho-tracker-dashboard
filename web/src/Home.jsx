@@ -8,7 +8,6 @@ import useScrollProgress from './lib/useScrollProgress.js'
 import { easeInOutCubic, seg } from './lib/motion.js'
 import Precios from './components/sections/Precios.jsx'
 import Juego from './components/sections/Juego.jsx'
-import Progreso from './components/sections/Progreso.jsx'
 import Articulos from './components/sections/Articulos.jsx'
 import Footer from './components/sections/Footer.jsx'
 import { CREATOR_TERMS, FLOW, LANDING_FACEBOOK, SITE } from './lib/seo.js'
@@ -400,9 +399,8 @@ export default function Home() {
 
         </div>
 
-        {/* From the night sky into the black of the last sections. */}
+        {/* From the night sky into the black of the articles and game. */}
         <div aria-hidden="true" className="relative z-10 h-32 bg-gradient-to-b from-transparent to-black lg:h-48" />
-        <Progreso />
         <Articulos />
         <Juego />
       </main>

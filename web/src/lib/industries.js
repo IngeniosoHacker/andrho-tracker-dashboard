@@ -67,7 +67,7 @@ export const INDUSTRIES = [
     faq: [
       ['¿Qué software necesito para empezar?', 'Un lugar donde registrar cada venta y gasto todos los días, tu factura electrónica (FEL) y una forma de cobrar. Lo importante es que todo quede en un solo lugar.'],
       ['¿Cuándo necesito un ERP?', 'Cuando cuadrar la información te quita tiempo, aparecen faltantes que no puedes explicar o tienes más de un canal o sucursal.'],
-      ['¿AndRho es caro?', 'AndRho es modular: activas lo que necesitas. Durante la beta, todos los paquetes son gratis.'],
+      ['¿AndRho es caro?', 'No. Los planes van desde Q249 al mes con usuarios ilimitados, y solo agregas complementos si los necesitas.'],
     ],
     article: 'que-software-necesita-mi-emprendimiento',
   },
@@ -152,7 +152,7 @@ export function industryHead(i) {
         operatingSystem: 'Web',
         url,
         description: i.answer,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'GTQ', description: 'Gratis durante la beta' },
+        offers: { '@type': 'Offer', price: '249', priceCurrency: 'GTQ', description: 'Plan Base, al mes' },
         publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
       },
       {

@@ -12,7 +12,6 @@ const LINK_GROUPS = [
       { label: 'Precios', href: '/#precios' },
       { label: 'Cómo funciona', href: '/#como-funciona' },
       { label: 'Venta en vivo', href: '/vende-en-vivo/' },
-      { label: 'Avance en vivo', href: '/#progreso' },
       { label: 'Artículos', href: '/articulos/' },
       { label: 'Juego', href: '/#juego' },
     ],
@@ -41,7 +40,6 @@ const LINK_GROUPS = [
     links: [
       { label: `WhatsApp ${SITE.phone}`, href: SITE.whatsapp, external: true },
       { label: `Instagram ${SITE.instagramHandle}`, href: SITE.instagram, external: true },
-      { label: 'GitHub', href: SITE.github, external: true },
     ],
   },
 ]

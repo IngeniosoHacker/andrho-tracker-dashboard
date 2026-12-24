@@ -48,13 +48,13 @@ function ArticlePage({ article }) {
 
             <aside className="mt-14 rounded-2xl bg-[var(--color-ink)] p-6 text-white sm:p-8">
               <p className="font-display text-2xl font-bold">Que no te deje la nave.</p>
-              <p className="mt-2 text-white/70">AndRho está en beta y es gratis mientras dure. Cuéntanos de tu negocio y sube a bordo.</p>
+              <p className="mt-2 text-white/70">Planes desde Q249 al mes, con usuarios ilimitados. Cuéntanos de tu negocio y sube a bordo.</p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <a href="/signup.html" className="inline-flex h-12 items-center justify-center rounded-[0.6rem] bg-white px-6 font-bold text-black hover:bg-white/85">
                   Continuar
                 </a>
-                <a href="/#progreso" className="inline-flex h-12 items-center justify-center rounded-[0.6rem] border border-white/40 px-6 font-bold hover:bg-white/10">
-                  Ver el avance en vivo
+                <a href="/#precios" className="inline-flex h-12 items-center justify-center rounded-[0.6rem] border border-white/40 px-6 font-bold hover:bg-white/10">
+                  Ver precios
                 </a>
               </div>
             </aside>

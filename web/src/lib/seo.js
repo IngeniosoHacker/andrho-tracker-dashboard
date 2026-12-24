@@ -35,7 +35,6 @@ export const SITE = {
   instagramHandle: '@andrho.app',
   whatsapp: 'https://wa.me/19148889560',
   phone: '+1 (914) 888-9560',
-  github: 'https://github.com/IngeniosoHacker/andrho',
 }
 
 // The business behind AndRho exactly as the SAT's RTU says (NIT 7600917,
@@ -82,7 +81,7 @@ const FAQ_GENERAL = [
   },
   {
     q: '¿Ya puedo usar AndRho?',
-    a: 'Sí, en beta y gratis mientras dure. AndRho sigue en desarrollo y el avance es público, commit por commit, en andrho.com. Para empezar, pulsa Continuar: describes tu negocio o respondes unas preguntas, eliges tu paquete y preparamos tus servicios. La conexión con WhatsApp, Facebook e Instagram se activa cuando Meta apruebe a AndRho.',
+    a: 'Sí. Los planes van desde Q249 al mes, con usuarios ilimitados y pago mensual o anual con tarjeta. Para empezar, pulsa Continuar: describes tu negocio o respondes unas preguntas, eliges tu paquete y preparamos tus servicios. La conexión con WhatsApp, Facebook e Instagram se activa cuando Meta apruebe a AndRho.',
   },
 ]
 
@@ -220,7 +219,7 @@ export function jsonLd() {
     name: SITE.name,
     url: SITE.url,
     logo: `${SITE.url}/images/logo/andrho-mark.png`,
-    sameAs: [SITE.instagram, SITE.github],
+    sameAs: [SITE.instagram],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
@@ -285,7 +284,7 @@ export function staticLandingHtml() {
 <main class="seo-fallback">
   <h1>AndRho: análisis de datos con inteligencia artificial para negocios de todo tipo y tamaño</h1>
   <p>Conecta y entiende tu negocio. AndRho es el centro de control que unifica tu ERP, tu marketing y tu equipo, lo analiza con modelos estadísticos y, con inteligencia artificial, te lo traduce en decisiones, no en más pestañas. Así que relájate: la plataforma se adapta a tu operación, sea un emprendimiento o una empresa con varias sucursales.</p>
-  <p>AndRho está en beta abierta. <a href="/signup.html">Continuar</a> · <a href="/#progreso">Avance en vivo</a> · <a href="/articulos/">Artículos</a></p>
+  <p>Planes desde Q249 al mes. <a href="/signup.html">Continuar</a> · <a href="/#precios">Precios</a> · <a href="/articulos/">Artículos</a></p>
   <section>
 ${LANDING_FACEBOOK ? `    <h2>Tu negocio, en todas partes</h2>
     <p>Sitio web, página de Facebook, Instagram, TikTok y WhatsApp, conectados a tu inventario: lo que vendes en un lado se descuenta en todos. Para postres, ropa, hamburguesas o cualquier negocio.</p>
@@ -327,7 +326,7 @@ ${LANDING_FACEBOOK ? STEPS_REDES.map((x) => `      <li><strong>${esc(x.title)}:<
   </section>
   <section>
     <h2>Que no te deje la nave</h2>
-    <p>Estamos por despegar. Cuéntanos de tu negocio, elige tu paquete y <a href="/signup.html">sube a bordo de AndRho</a>: es gratis mientras dure la beta.</p>
+    <p>Estamos por despegar. Cuéntanos de tu negocio, elige tu paquete y <a href="/signup.html">sube a bordo de AndRho</a>: planes desde Q249 al mes.</p>
   </section>
   <section>
     <h2>Creators: personas reales, a tiempo</h2>

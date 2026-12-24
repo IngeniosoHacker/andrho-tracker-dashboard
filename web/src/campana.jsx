@@ -68,7 +68,7 @@ function Page({ c }) {
             <h1 className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] sm:text-5xl lg:text-6xl">{c.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-[var(--color-ink-soft)]">{c.sub}</p>
             <a href={signup} className="mt-7 inline-flex h-12 items-center rounded-[0.6rem] bg-[var(--color-ink)] px-6 font-bold text-white hover:opacity-90">
-              Empieza gratis en la beta
+              Empieza hoy
             </a>
           </div>
           <img src={c.lives ? redes.enVivo : redes.publica} alt="" width="320" height="220" draggable="false" className="mx-auto max-h-60 w-auto md:max-h-none md:w-full" />
@@ -113,9 +113,9 @@ function Page({ c }) {
           </div>
           <div className="mt-10 rounded-2xl bg-[var(--color-ink)] p-6 text-white sm:p-8">
             <p className="font-display text-2xl font-bold">Cuéntanos qué vendes y preparamos tu cuenta.</p>
-            <p className="mt-2 text-white/70">Toma dos minutos. Es gratis mientras dure la beta.</p>
+            <p className="mt-2 text-white/70">Toma dos minutos. Planes desde Q249 al mes.</p>
             <a href={signup} className="mt-5 inline-flex h-12 items-center justify-center rounded-[0.6rem] bg-white px-6 font-bold text-black hover:bg-white/85">
-              Empieza gratis
+              Empieza hoy
             </a>
           </div>
         </section>

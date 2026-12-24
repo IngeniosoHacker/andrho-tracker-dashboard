@@ -52,7 +52,7 @@ export default function ShortLanding() {
   let lead = 'Ya viste la historia completa, así que aquí va lo concreto: qué es AndRho, qué incluye, cómo empiezas y cuánto cuesta.'
   if (waitlisted) {
     eyebrow = 'Estabas en la lista de espera'
-    lead = 'Tu lugar ya está listo: cuéntanos de tu negocio y sube a bordo, gratis mientras dure la beta.'
+    lead = 'Tu lugar ya está listo: cuéntanos de tu negocio y sube a bordo. Planes desde Q249 al mes.'
   }
   if (draft) {
     eyebrow = first ? `Volviste, ${first}` : 'Volviste'

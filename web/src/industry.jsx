@@ -78,7 +78,7 @@ function IndustryPage({ i }) {
             </div>
             <div className="mt-10 rounded-2xl bg-[var(--color-ink)] p-6 text-white sm:p-8">
               <p className="font-display text-2xl font-bold">Los que se suben primero, despegan primero.</p>
-              <p className="mt-2 text-white/70">AndRho está en beta y es gratis mientras dure. Cuéntanos de tu negocio y adaptamos la nave a él.</p>
+              <p className="mt-2 text-white/70">Planes desde Q249 al mes, con usuarios ilimitados. Cuéntanos de tu negocio y adaptamos la nave a él.</p>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                 <a href="/signup.html" className="inline-flex h-12 items-center justify-center rounded-[0.6rem] bg-white px-6 font-bold text-black hover:bg-white/85">Continuar</a>
                 <a href={`/articulos/${i.article}.html`} className="inline-flex h-12 items-center justify-center rounded-[0.6rem] border border-white/40 px-6 font-bold hover:bg-white/10">Leer más</a>

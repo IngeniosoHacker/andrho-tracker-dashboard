@@ -5,7 +5,6 @@ import WindowFrame from './components/landing/WindowFrame.jsx'
 import PixelStarfield from './components/ui/PixelStarfield.jsx'
 import SurveyArt from './components/survey/SurveyArt.jsx'
 import { SpinnerIcon } from './components/ui/icons.jsx'
-import Progreso from './components/sections/Progreso.jsx'
 import Articulos from './components/sections/Articulos.jsx'
 import Footer from './components/sections/Footer.jsx'
 import { apiGetAuth } from './lib/authApi.js'
@@ -90,7 +89,6 @@ export default function WelcomeBack() {
             </section>
           </WindowFrame>
         </div>
-        <Progreso cta={false} />
         <Articulos />
       </main>
       <Footer />

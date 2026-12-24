@@ -4,7 +4,7 @@
 
 Con una sola cuenta de AndRho, el negocio también puede pedir el desarrollo de su sitio web, el manejo de sus redes sociales, la implementación de Odoo como ERP y la adquisición de hardware especializado (puntos de venta, lectores, impresoras, sensores).
 
-AndRho no usa agentes autónomos de IA. El análisis lo hacen modelos estadísticos y matemáticos; la inteligencia artificial actúa como traductora entre esos resultados y el usuario final, y también permite hacer cambios visuales dentro del sistema. AndRho se adapta a la operación de cada negocio: se conecta a las herramientas que la empresa ya usa en lugar de obligarla a migrar. No es solo para pymes: se configura según el giro y la escala de cada negocio (comercios y retail, restaurantes, servicios, construcción, manufactura, logística, salud, venta en vivo por redes), y sus planes van de una sucursal y un usuario a sucursales y usuarios ilimitados.
+AndRho no usa agentes autónomos de IA. El análisis lo hacen modelos estadísticos y matemáticos; la inteligencia artificial actúa como traductora entre esos resultados y el usuario final, y también permite hacer cambios visuales dentro del sistema. AndRho se adapta a la operación de cada negocio: se conecta a las herramientas que la empresa ya usa en lugar de obligarla a migrar. No es solo para pymes: se configura según el giro y la escala de cada negocio (comercios y retail, restaurantes, servicios, construcción, manufactura, logística, salud, venta en vivo por redes), y sus planes van de Q249 al mes (Base, un local) a Q1,799 al mes (Galaxy, cadenas de hasta 15 sucursales), todos con usuarios ilimitados; el pago anual cobra 11 meses.
 
 ## Qué hace
 
@@ -30,7 +30,7 @@ Los Creators son diseñadores y programadores suscritos a AndRho. Las tareas nac
 ## Páginas
 
 - [Inicio](https://andrho.com/): qué es AndRho y cómo funciona.
-- [Continuar](https://andrho.com/signup.html): crear tu cuenta; gratis mientras dure la beta.
+- [Continuar](https://andrho.com/signup.html): crear tu cuenta; planes desde Q249 al mes con usuarios ilimitados.
 - [Artículos](https://andrho.com/articulos/): guías y opinión sobre tecnología para negocios de todo tipo y tamaño.
 - [Por qué el software libre le conviene a tu empresa](https://andrho.com/articulos/software-libre.html)
 
@@ -47,4 +47,3 @@ Los Creators son diseñadores y programadores suscritos a AndRho. Las tareas nac
 
 - WhatsApp: +1 (914) 888-9560 (https://wa.me/19148889560)
 - Instagram: https://www.instagram.com/andrho.app/
-- GitHub: https://github.com/IngeniosoHacker/andrho

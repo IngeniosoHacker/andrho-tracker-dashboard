@@ -17,7 +17,7 @@ const ex = (o) => ({ ...GENERAL, ...o })
 const COMMON_FAQ = [
   ['¿Mis clientes tienen que instalar algo?', 'No. Comentan como siempre y piden desde el WhatsApp que ya usan.'],
   ['¿AndRho cobra por mí?', 'No. Tú recibes el pago como hoy: efectivo, transferencia o tu link de pago. AndRho no cobra comisión por venta.'],
-  ['¿Desde cuándo funciona?', 'Estamos en beta. La conexión con Facebook, Instagram y WhatsApp se abre a todos los negocios cuando Meta apruebe a AndRho; mientras, preparamos tu cuenta, tu inventario y tus ventas.'],
+  ['¿Desde cuándo funciona?', 'Hoy mismo creas tu cuenta. La conexión con Facebook, Instagram y WhatsApp se abre a todos los negocios cuando Meta apruebe a AndRho; mientras, preparamos tu cuenta, tu inventario y tus ventas.'],
 ]
 
 export const CAMPAIGNS = [
