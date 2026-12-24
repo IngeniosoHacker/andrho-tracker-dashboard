@@ -10,6 +10,8 @@ import {
 } from '../core.js';
 import { renderArticles } from './articles.js';
 import { renderKeywords, renderRanks, renderCompetition, renderAudit } from './seo.js';
+import { openPayment } from '../payments.js';
+import { roleAtLeast } from '../core.js';
 
 const TRACKER_SCRIPT_ORIGIN = 'https://webtracker-production-b8d7.up.railway.app';
 
@@ -588,14 +590,96 @@ function showTab(key) {
   return withPanel(panelEl, RENDER[key]);
 }
 
+// No site yet (the signup didn't pick one): an illustration and the
+// options to create it, right here. Its construction is paid first
+// (POST /account/site/buy with pay_now → Recurrente), then a Creator
+// builds it. A site already bought but not paid offers the payment.
+const SITE_ART = `
+  <svg viewBox="0 0 240 160" role="img" aria-label="Tu sitio web, por construir" class="site-empty-art">
+    <defs>
+      <linearGradient id="seBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--mint)" stop-opacity=".25"/><stop offset="1" stop-color="var(--accent-violet)" stop-opacity=".18"/></linearGradient>
+    </defs>
+    <circle cx="190" cy="34" r="16" fill="var(--accent-ai-dim)"/>
+    <circle cx="190" cy="34" r="16" fill="none" stroke="var(--accent-ai)" stroke-width="1.5" stroke-dasharray="3 4"/>
+    <g fill="var(--accent-violet)" opacity=".6"><circle cx="28" cy="22" r="1.6"/><circle cx="58" cy="10" r="1.2"/><circle cx="222" cy="78" r="1.4"/><circle cx="14" cy="96" r="1.2"/></g>
+    <rect x="34" y="30" width="160" height="112" rx="12" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="2"/>
+    <rect x="34" y="30" width="160" height="22" rx="12" fill="url(#seBg)"/>
+    <g fill="var(--accent-danger)" opacity=".7"><circle cx="48" cy="41" r="3"/></g>
+    <circle cx="58" cy="41" r="3" fill="var(--accent-ai)" opacity=".8"/>
+    <circle cx="68" cy="41" r="3" fill="var(--accent-human)" opacity=".8"/>
+    <rect x="82" y="37" width="96" height="8" rx="4" fill="var(--bg-elevated)" opacity=".9"/>
+    <rect x="50" y="64" width="70" height="44" rx="6" fill="url(#seBg)"/>
+    <path d="M56 100l14-16 10 10 8-7 14 13z" fill="var(--accent-human)" opacity=".55"/>
+    <rect x="130" y="66" width="48" height="7" rx="3.5" fill="var(--text-tertiary)" opacity=".35"/>
+    <rect x="130" y="80" width="38" height="7" rx="3.5" fill="var(--text-tertiary)" opacity=".25"/>
+    <rect x="130" y="94" width="30" height="12" rx="6" fill="var(--mint)"/>
+    <rect x="50" y="118" width="128" height="6" rx="3" fill="var(--text-tertiary)" opacity=".18"/>
+    <g transform="translate(176 104) rotate(-35)"><rect x="-5" y="-2" width="10" height="34" rx="5" fill="var(--accent-violet)"/><path d="M-5 30h10l-5 9z" fill="var(--accent-ai)"/></g>
+  </svg>`;
+
+async function siteEmptyCard(el, rerender) {
+  let site = null, jobs = [], loose = [];
+  try {
+    const [s, p] = await Promise.all([andrhoApi('/account/site'), andrhoApi('/account/provisioning').catch(() => ({ jobs: [] }))]);
+    site = s.site;
+    loose = s.options || [];
+    jobs = p.jobs || [];
+  } catch { return; }
+  if (site && site.status !== 'offered') return;
+  const held = jobs.some((j) => j.kind === 'website' && j.status === 'esperando_pago');
+  const owner = roleAtLeast('owner');
+  const options = ((site && site.options) || loose).filter((o) => !o.included);
+  const q = (n) => `Q${Number(n || 0).toLocaleString('en-US')}`;
+  const card = document.createElement('div');
+  card.className = 'card site-empty';
+  card.innerHTML = `
+    ${SITE_ART}
+    <div>
+      <h2>${held ? 'Tu sitio web está por empezar' : 'Todavía no tienes sitio web'}</h2>
+      <p class="hint">${held
+        ? 'Ya lo elegiste: falta pagar su construcción y un Creator de AndRho empieza a hacerlo.'
+        : `${site ? `Tu dirección <span class="mono">${esc(site.host)}</span> ya está reservada. ` : ''}Un Creator de AndRho lo construye con tu marca y tus productos, listo para Google. Se paga una vez y su mantenimiento se suma a tu plan.`}</p>
+      ${held
+        ? (owner ? '<button type="button" class="primary-btn" data-pay-site>Pagar la construcción</button>' : '<p class="hint">El dueño de la cuenta puede pagarlo.</p>')
+        : options.length ? `<div class="plan-grid" style="margin-top:12px">
+          ${options.map((o) => `
+            <div class="plan-card">
+              <p class="plan-card-name">${esc(o.upgrade ? `Mejorar a ${o.label.toLowerCase()}` : o.label)}</p>
+              <p class="hint" style="margin:0 0 6px">${esc(o.detail)}</p>
+              <p class="hint" style="margin:0 0 10px">${q(o.setup)} una vez${o.monthly > 0 ? ` + ${q(o.monthly)}/mes` : ''}</p>
+              ${owner ? `<button type="button" class="copy-btn" data-create-site="${esc(o.id)}">Crear mi sitio</button>` : ''}
+            </div>`).join('')}
+          </div>${owner ? '' : '<p class="hint">Pídele al dueño de la cuenta que lo cree.</p>'}` : ''}
+      <p class="form-error" data-site-error hidden></p>
+    </div>`;
+  el.prepend(card);
+  const err = card.querySelector('[data-site-error]');
+  const fail = (e) => { err.textContent = e.message || 'No pudimos crear tu sitio.'; err.hidden = false; };
+  card.querySelector('[data-pay-site]')?.addEventListener('click', () => openPayment('setup', rerender));
+  card.querySelectorAll('[data-create-site]').forEach((btn) => btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    err.hidden = true;
+    try {
+      const r = await andrhoApi('/account/site/buy', { method: 'POST', body: JSON.stringify({ level: btn.dataset.createSite, pay_now: true }) });
+      if (r.payment_required) openPayment(r.payment_required, rerender);
+      else rerender();
+    } catch (e) {
+      btn.disabled = false;
+      fail(e);
+    }
+  }));
+}
+
 export default {
   title: 'Web',
   hint: 'lo que mide el rastreador de AndRho en tu sitio',
   async render(el, route) {
     sessionsPage = { limit: 25, offset: 0, total: 0 };
-    el.innerHTML = `${tabStrip('webTabs', TABS, 'resumen')}<div class="panel" id="webPanel"></div>`;
+    el.innerHTML = `<div id="siteEmpty"></div>${tabStrip('webTabs', TABS, 'resumen')}<div class="panel" id="webPanel"></div>`;
     panelEl = el.querySelector('#webPanel');
     wireTabs(el.querySelector('#webTabs'), showTab);
+    const self = this;
+    siteEmptyCard(el.querySelector('#siteEmpty'), () => withPanel(el, (p) => self.render(p, route)));
     await showTab(route.sub);
   },
   onSubRoute(sub) { return showTab(sub); }

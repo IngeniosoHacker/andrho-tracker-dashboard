@@ -3,6 +3,7 @@
 import { esc, fmtNum, fmtMoney, fmtDate, tabStrip, wireTabs } from '../core.js';
 import { erpGet, odooDate } from './erp.js';
 import { openMigration } from './migrate.js';
+import { openAddRecords } from './addrecords.js';
 import { roleAtLeast, withPanel } from '../core.js';
 
 const STATUS = { agotado: ['Agotado', 'status-rechazada'], bajo: ['Bajo', 'status-proceso'], ok: ['Bien', 'status-terminada'] };
@@ -22,10 +23,12 @@ export default {
         <div class="kpi-card"><p class="kpi-label">Agotados</p><p class="kpi-value" style="color:var(--accent-danger)">${fmtNum(s.out_of_stock)}</p></div>
         <div class="kpi-card"><p class="kpi-label">Por agotarse</p><p class="kpi-value ai">${fmtNum(s.low_stock)}</p><p class="kpi-sub">5 unidades o menos</p></div>
       </div>
-      ${roleAtLeast('editor') ? `<div class="section-head"><span></span><button type="button" class="copy-btn" data-migrate>Migrar productos de otro sistema</button></div>` : ''}
+      ${roleAtLeast('editor') ? `<div class="section-head"><span></span><div class="head-actions"><button type="button" class="primary-btn" data-add>+ Agregar productos</button><button type="button" class="copy-btn" data-migrate>Migrar productos de otro sistema</button></div></div>` : ''}
       ${tabStrip('invTabs', [{ key: 'productos', label: 'Productos' }, { key: 'movimientos', label: 'Movimientos' }], 'productos')}
       <div class="card" id="invPanel"></div>
     `;
+    const ab = el.querySelector('[data-add]');
+    if (ab) ab.addEventListener('click', () => openAddRecords('products', () => withPanel(el, (p) => self.render(p))));
     const mb = el.querySelector('[data-migrate]');
     if (mb) mb.addEventListener('click', () => openMigration('products', () => withPanel(el, (p) => self.render(p))));
     const panel = el.querySelector('#invPanel');
