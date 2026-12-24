@@ -88,9 +88,10 @@ export const register = (payload) => apiPost('/auth/register', payload)
 
 // The plan picked, what the next plan adds (most needed first) and the
 // price of the add-ons selected: { plan, next_plan, features, quote }.
-// `addons` is { featureId: qty }.
-export const quotePlan = (plan, addons, needs) =>
-  apiPost('/plans/quote', { plan, addons: addonList(addons), needs })
+// `addons` is { featureId: qty }. With a discount code, also `discount`
+// (the price with it) or `discount_error` (why it doesn't apply).
+export const quotePlan = (plan, addons, needs, code) =>
+  apiPost('/plans/quote', { plan, addons: addonList(addons), needs, code: code || '' })
 
 export const addonList = (addons) => Object.entries(addons ?? {}).filter(([, q]) => q > 0).map(([feature_id, qty]) => ({ feature_id, qty }))
 

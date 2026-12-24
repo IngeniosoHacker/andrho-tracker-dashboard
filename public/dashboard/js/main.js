@@ -22,13 +22,15 @@ import resumen from './views/resumen.js';
 import tokens from './views/tokens.js';
 import creators from './views/creators.js';
 import andrho from './views/andrho.js';
+import clientesAndrho from './views/clientes-andrho.js';
+import codigos from './views/codigos.js';
 import configuracion from './views/configuracion.js';
 import envivo from './views/envivo.js';
 import facebook from './views/facebook.js';
 import personal from './views/personal.js';
 import { setupLocate } from './locate.js';
 
-const VIEWS = { inicio, envivo, facebook, personal, web, inventario, clientes, prospectos, sucursales, usuarios, resumen, tokens, configuracion, creators, andrho };
+const VIEWS = { inicio, envivo, facebook, personal, web, inventario, clientes, prospectos, sucursales, usuarios, resumen, tokens, configuracion, creators, andrho, 'clientes-andrho': clientesAndrho, codigos };
 
 const els = {
   sidebar: document.getElementById('sidebar'),

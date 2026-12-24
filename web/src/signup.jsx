@@ -287,6 +287,9 @@ function SignupPage() {
   const [modules, setModules] = useState(draft?.modules ?? null)
   // Add-ons of the next plan picked on "Te puede interesar": { featureId: qty }.
   const [addons, setAddons] = useState(draft?.addons ?? {})
+  // A discount code: from a promotion link (?codigo=…) or typed on the
+  // package card. andrho-api prices it and checks it again at signup.
+  const [code, setCode] = useState(() => (new URLSearchParams(window.location.search).get('codigo') || draft?.code || '').trim().toUpperCase())
   // POST /plans/quote for the plan and add-ons: { key, data }.
   const [offer, setOffer] = useState(null)
   const [brand, setBrand] = useState(draft?.brand ?? { choice: '', essence: '' })
@@ -327,18 +330,18 @@ function SignupPage() {
   const needsWhatsApp = chosen.includes('whatsapp')
 
   useEffect(() => {
-    if (!done) saveDraft({ path, screen, answers, description, extracted, plan, modules, addons, kit, brand: { choice: brand.choice, essence: brand.essence }, account: { ...account, password: '' } })
-  }, [path, screen, answers, description, extracted, plan, modules, addons, kit, brand, account, done])
+    if (!done) saveDraft({ path, screen, answers, description, extracted, plan, modules, addons, code, kit, brand: { choice: brand.choice, essence: brand.essence }, account: { ...account, password: '' } })
+  }, [path, screen, answers, description, extracted, plan, modules, addons, code, kit, brand, account, done])
 
   // "Te puede interesar": what the plan includes, what the next one adds
   // (most needed first) and the price of the add-ons, recomputed by
   // andrho-api whenever the plan or the add-ons change.
   const needs = (analysis?.data?.needs ?? []).map((m) => m.key)
-  const offerKey = JSON.stringify([plan, addons, needs])
+  const offerKey = JSON.stringify([plan, addons, needs, code])
   useEffect(() => {
     if (screen !== 'extras' || offer?.key === offerKey) return
     let live = true
-    quotePlan(plan, addons, needs)
+    quotePlan(plan, addons, needs, code)
       .then((data) => live && setOffer({ key: offerKey, data }))
       .catch((err) => {
         if (!live) return
@@ -613,6 +616,9 @@ function SignupPage() {
       const res = await checkout({
         plan,
         addons,
+        // Only a code the last quote accepted: a rejected one is ignored
+        // rather than failing the signup at the end.
+        discount_code: offer?.key === offerKey && offer.data.discount ? code : '',
         email: account.email.trim(),
         password: account.password,
         company_name: account.company.trim(),
@@ -677,7 +683,7 @@ function SignupPage() {
                         screen={screen}
                         step={step}
                         headingRef={headingRef}
-                        state={{ path, setPath, answers, setAnswers, description, setDescription, analysis, pkgs, plan, pickPlan, chosen, limit, toggleModule, brand, setBrand, logo, setLogo, onLogo, account, setAccount, needsWhatsApp, prefilled: extracted?.prefilled ?? [], offer: offer?.key === offerKey ? offer.data : offer?.data, loadingOffer: offer?.key !== offerKey, addons, setAddon, next, kit, setKit, pickColors, paletteBusy, brandImages, addBrandImages, removeBrandImage, dataFiles, setDataFiles, addDataFiles, setTeam, setAccess }}
+                        state={{ path, setPath, answers, setAnswers, description, setDescription, analysis, pkgs, plan, pickPlan, chosen, limit, toggleModule, brand, setBrand, logo, setLogo, onLogo, account, setAccount, needsWhatsApp, prefilled: extracted?.prefilled ?? [], offer: offer?.key === offerKey ? offer.data : offer?.data, loadingOffer: offer?.key !== offerKey, addons, setAddon, code, setCode, next, kit, setKit, pickColors, paletteBusy, brandImages, addBrandImages, removeBrandImage, dataFiles, setDataFiles, addDataFiles, setTeam, setAccess }}
                         onSubmitKey={next}
                       />
                       {error && (
@@ -1174,7 +1180,7 @@ function Extras({ s, title }) {
       </>
     )
   }
-  const { plan, next_plan: next, features, quote } = o
+  const { plan, next_plan: next, features, quote, discount: d } = o
   // The next plan's add-ons (the site is its own product, below).
   const stepLines = quote.addons.filter((a) => !a.featureId.startsWith('sitio_'))
   const picked = stepLines.length > 0
@@ -1311,19 +1317,102 @@ function Extras({ s, title }) {
               <dd className="font-mono">+{formatQ(a.price)}</dd>
             </div>
           ))}
+          {d && d.monthly_off > 0 && (
+            <div className="flex justify-between gap-4 text-[var(--window-teal)]">
+              <dt>
+                Código {d.code} · {d.label}
+              </dt>
+              <dd className="font-mono">−{formatQ(d.monthly_off)}</dd>
+            </div>
+          )}
           <div className="mt-1 flex justify-between gap-4 border-t border-[var(--window-line)] pt-2 text-base font-bold">
-            <dt>Total mensual</dt>
-            <dd className="font-mono">{formatQ(quote.total)}</dd>
+            <dt>Total mensual{d && d.duration !== 'forever' && d.monthly_off > 0 ? (d.periods > 1 ? ` (los primeros ${d.periods} meses)` : ' (el primer mes)') : ''}</dt>
+            <dd className="font-mono">{formatQ(d ? d.monthly_final : quote.total)}</dd>
           </div>
+          {d && d.duration !== 'forever' && d.monthly_off > 0 && (
+            <div className="flex justify-between gap-4 text-[var(--color-ink-soft)]">
+              <dt>Después</dt>
+              <dd className="font-mono">{formatQ(quote.total)}</dd>
+            </div>
+          )}
           {(quote.setup ?? []).map((a) => (
             <div key={a.featureId} className="flex justify-between gap-4 text-[var(--color-ink-soft)]">
               <dt>{a.label} · pago único</dt>
               <dd className="font-mono">{formatQ(a.price)}</dd>
             </div>
           ))}
+          {d && d.setup_off > 0 && (
+            <div className="flex justify-between gap-4 text-[var(--window-teal)]">
+              <dt>Código {d.code} en la construcción</dt>
+              <dd className="font-mono">−{formatQ(d.setup_off)}</dd>
+            </div>
+          )}
         </dl>
+        <CodeField s={s} error={o.discount_error} applied={d} />
       </section>
     </>
+  )
+}
+
+// "¿Tienes un código?": applied on Enter or "Aplicar"; the quote above
+// shows its price (or why it doesn't apply).
+function CodeField({ s, error, applied }) {
+  const [value, setValue] = useState(s.code)
+  const [open, setOpen] = useState(Boolean(s.code))
+  const apply = () => s.setCode(value.trim().toUpperCase())
+  if (!open) {
+    return (
+      <button type="button" className="mt-3 text-sm font-semibold underline underline-offset-4" onClick={() => setOpen(true)}>
+        ¿Tienes un código de descuento?
+      </button>
+    )
+  }
+  return (
+    <div className="mt-3 border-t border-[var(--window-line)] pt-3">
+      <label htmlFor="discount-code" className="text-sm font-semibold">
+        Código de descuento
+      </label>
+      <div className="mt-1 flex gap-2">
+        <input
+          id="discount-code"
+          className="h-10 min-w-0 flex-1 rounded-xl border border-[var(--window-line)] bg-white px-3 font-mono uppercase"
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              apply()
+            }
+          }}
+          maxLength={32}
+          autoComplete="off"
+          aria-describedby="discount-code-status"
+        />
+        {applied && s.code === value.trim().toUpperCase() ? (
+          <button
+            type="button"
+            className="btn-outline !h-10 !px-4"
+            onClick={() => {
+              setValue('')
+              s.setCode('')
+            }}
+          >
+            Quitar
+          </button>
+        ) : (
+          <button type="button" className="btn-solid !h-10 !px-4" onClick={apply} disabled={!value.trim()}>
+            Aplicar
+          </button>
+        )}
+      </div>
+      <p id="discount-code-status" role="status" className="mt-1 text-sm">
+        {applied ? (
+          <span className="text-[var(--window-teal)]">✓ {applied.label}{applied.free ? ': tu cuenta no tendrá costo.' : '.'}</span>
+        ) : error && s.code ? (
+          <span className="text-[var(--violet-deep)]">{error}</span>
+        ) : null}
+      </p>
+    </div>
   )
 }
 
@@ -1538,6 +1627,11 @@ function DoneCard({ done, name, email, className }) {
                   ))}
                 </ul>
               </div>
+            )}
+            {done.discount?.code && (
+              <p className="mt-2 text-sm text-[var(--color-muted)]">
+                Código {done.discount.code} aplicado: {done.discount.label}.
+              </p>
             )}
             {done.site?.status === 'offered' && (
               <p className="mt-2 text-sm text-[var(--color-muted)]">
