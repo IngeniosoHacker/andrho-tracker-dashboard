@@ -42,7 +42,7 @@ export function billingCard(b, isOwner) {
         <p>${payBtn('plan', `Pagar ${q(b.monthly)} al mes con tarjeta`)} ${yearly}</p>${yearlyNote}`;
       break;
     default:
-      body = `<p>Tu plan: <strong>${q(b.monthly)} al mes</strong>${codeNote}. ${b.enabled ? 'Actívalo con tu tarjeta; el cobro se repite cada mes.' : 'Todavía no cobramos: te avisaremos cuando puedas pagar aquí.'}</p>
+      body = `<p>Tu plan: <strong>${q(b.monthly)} al mes</strong>${codeNote}. ${b.enabled ? `Actívalo con tu tarjeta; el cobro se repite cada mes.${b.held ? ' Tu ERP, tu sitio y lo demás se preparan en cuanto se confirme el pago.' : ''}` : 'Todavía no cobramos: te avisaremos cuando puedas pagar aquí.'}</p>
         <p>${payBtn('plan', `Pagar ${q(b.monthly)} al mes`)} ${yearly}</p>${yearlyNote}`;
   }
   if (siteDue && b.status !== 'comped') {

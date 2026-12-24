@@ -18,7 +18,7 @@ export const BILLING = {
   '': ['Sin compra', '']
 };
 const JOB = { erp: 'ERP (Odoo)', whatsapp: 'WhatsApp', website: 'Sitio web', meta: 'Facebook e Instagram' };
-const JOB_STATUS = { pendiente: ['En cola', 'status-sugerida'], en_proceso: ['En proceso', 'status-proceso'], listo: ['Listo', 'status-terminada'], esperando_vps: ['Preparando el servidor', 'status-proceso'], esperando_meta: ['Esperando a Meta', 'status-sugerida'], esperando_cliente: ['Le toca conectarlo', 'status-sugerida'], error: ['Se reintentará', 'status-rechazada'] };
+const JOB_STATUS = { pendiente: ['En cola', 'status-sugerida'], en_proceso: ['En proceso', 'status-proceso'], listo: ['Listo', 'status-terminada'], esperando_vps: ['Preparando el servidor', 'status-proceso'], esperando_meta: ['Esperando a Meta', 'status-sugerida'], esperando_cliente: ['Le toca conectarlo', 'status-sugerida'], esperando_pago: ['Esperando su pago', 'status-sugerida'], error: ['Se reintentará', 'status-rechazada'] };
 const SITE_STATUS = { offered: 'Ofrecido (su plan no lo incluye)', deploying: 'Desplegándose', live: 'Publicado', construyendo: 'Construyendo', publicado: 'Publicado' };
 
 const q = (n) => `Q${fmtNum(n || 0)}`;

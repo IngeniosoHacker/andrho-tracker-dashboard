@@ -23,6 +23,8 @@ async function load() {
   const job = (prov.jobs || []).find((j) => j.kind === 'erp');
   if (status.connected) return { state: 'listo', progress: 100, detail: 'Tu ERP está listo.' };
   if (!job) return { state: 'sin_erp', progress: 0, detail: '' };
+  // Pay before we prepare: nothing starts until the first payment.
+  if (job.status === 'esperando_pago') return { state: 'creando', progress: 0, detail: 'Tu ERP se crea en cuanto pagues tu plan: Configuración → Tu pago.', waiting: true, payment: true };
   return {
     state: 'creando',
     progress: job.status === 'listo' ? 100 : job.progress || 0,
@@ -64,8 +66,8 @@ export function creatingCard(s) {
       <div class="erp-creating-head">
         ${ring(s, 44)}
         <div>
-          <h2>Estamos creando tu ERP</h2>
-          <p class="hint">Esta sección se llena con tu ERP en cuanto esté listo; no tienes que hacer nada.</p>
+          <h2>${s.payment ? 'Tu ERP empieza en cuanto pagues' : 'Estamos creando tu ERP'}</h2>
+          <p class="hint">${s.payment ? 'Activa tu plan en <a href="#/configuracion">Configuración → Tu pago</a> y lo creamos de inmediato.' : 'Esta sección se llena con tu ERP en cuanto esté listo; no tienes que hacer nada.'}</p>
         </div>
       </div>
       <div class="erp-bar" role="progressbar" aria-label="Avance de tu ERP" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
@@ -108,9 +110,9 @@ export async function openErp() {
 export function setupErpButton(btn) {
   const paint = (s) => {
     btn.hidden = s.state === 'sin_erp';
-    btn.disabled = s.state !== 'listo';
+    btn.disabled = s.state !== 'listo' && !s.payment;
     btn.classList.toggle('is-ready', s.state === 'listo');
-    const sub = s.state === 'listo' ? 'Abrir' : s.waiting ? 'En cola' : `Creándose · ${Math.round(s.progress)}%`;
+    const sub = s.state === 'listo' ? 'Abrir' : s.payment ? 'Esperando tu pago' : s.waiting ? 'En cola' : `Creándose · ${Math.round(s.progress)}%`;
     btn.innerHTML = `${ring(s, 34)}<span class="erp-launch-text"><span class="erp-launch-title">Tu ERP</span><span class="erp-launch-sub">${esc(sub)}</span></span>`;
     btn.title = s.state === 'listo' ? 'Abrir tu ERP' : s.detail;
     btn.setAttribute('aria-label', s.state === 'listo' ? 'Abrir tu ERP' : `Tu ERP se está creando: ${Math.round(s.progress)}%`);
@@ -118,6 +120,7 @@ export function setupErpButton(btn) {
   onErpStatus(paint);
   erpStatus().then(paint).catch(() => { btn.hidden = true; });
   btn.addEventListener('click', () => {
+    if (current?.payment) { window.location.hash = '#/configuracion'; return; }
     openErp().catch((err) => alert(`No pudimos abrir tu ERP: ${err.message}`));
   });
 }

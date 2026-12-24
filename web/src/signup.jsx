@@ -28,6 +28,8 @@ import {
   uploadAsset,
 } from './lib/kit.js'
 import { useDeck } from './lib/useDeck.js'
+import { usePricing } from './lib/pricing.js'
+import PayStep from './components/signup/PayStep.jsx'
 import {
   INITIAL_ANSWERS,
   JOB_LABELS,
@@ -289,6 +291,9 @@ function SignupPage() {
   const [addons, setAddons] = useState(draft?.addons ?? {})
   // A discount code: from a promotion link (?codigo=…) or typed on the
   // package card. andrho-api prices it and checks it again at signup.
+  // Card payments on (GET /plans): the signup ends paying the plan, and
+  // AndRho prepares the account once it's paid.
+  const payments = usePricing().payments_enabled === true
   const [code, setCode] = useState(() => (new URLSearchParams(window.location.search).get('codigo') || draft?.code || '').trim().toUpperCase())
   // POST /plans/quote for the plan and add-ons: { key, data }.
   const [offer, setOffer] = useState(null)
@@ -635,6 +640,9 @@ function SignupPage() {
             : { essence: brand.essence.trim(), help: brand.choice === 'ayuda', logo: brand.choice === 'tengo' ? logo : '' },
         kit: long ? { logo: kit.logo, colors: kit.colors, data: kit.data, palette: ['tengo', 'logo'].includes(kit.colors) ? kit.palette : [] } : undefined,
         visitor_id: trackerVisitorId(),
+        // This signup shows the payment at the end (DoneCard): the
+        // account's setup waits for it.
+        pay_now: true,
       })
       storeTokens(res)
       if (long) res.uploads = await uploadKit()
@@ -683,7 +691,7 @@ function SignupPage() {
                         screen={screen}
                         step={step}
                         headingRef={headingRef}
-                        state={{ path, setPath, answers, setAnswers, description, setDescription, analysis, pkgs, plan, pickPlan, chosen, limit, toggleModule, brand, setBrand, logo, setLogo, onLogo, account, setAccount, needsWhatsApp, prefilled: extracted?.prefilled ?? [], offer: offer?.key === offerKey ? offer.data : offer?.data, loadingOffer: offer?.key !== offerKey, addons, setAddon, code, setCode, next, kit, setKit, pickColors, paletteBusy, brandImages, addBrandImages, removeBrandImage, dataFiles, setDataFiles, addDataFiles, setTeam, setAccess }}
+                        state={{ path, setPath, answers, setAnswers, description, setDescription, analysis, pkgs, plan, pickPlan, chosen, limit, toggleModule, brand, setBrand, logo, setLogo, onLogo, account, setAccount, needsWhatsApp, prefilled: extracted?.prefilled ?? [], offer: offer?.key === offerKey ? offer.data : offer?.data, loadingOffer: offer?.key !== offerKey, addons, setAddon, code, setCode, payments, next, kit, setKit, pickColors, paletteBusy, brandImages, addBrandImages, removeBrandImage, dataFiles, setDataFiles, addDataFiles, setTeam, setAccess }}
                         onSubmitKey={next}
                       />
                       {error && (
@@ -802,7 +810,7 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
     return (
       <>
         {title('¿Cómo quieres armar tu AndRho?')}
-        <p className="mt-3 text-[var(--color-ink-soft)]">Hoy no te cobramos nada. Puedes cambiar cualquier cosa después.</p>
+        <p className="mt-3 text-[var(--color-ink-soft)]">{s.payments ? 'Al final eliges tu plan y lo activas con tu tarjeta.' : 'Hoy no te cobramos nada.'} Puedes cambiar cualquier cosa después.</p>
         <div role="radiogroup" aria-labelledby="signup-title" className="mt-7 grid gap-3">
           <Choice
             selected={s.path === 'rapida'}
@@ -1189,7 +1197,10 @@ function Extras({ s, title }) {
     <>
       {title(`${plan.name}: lo que incluye`)}
       <p className="mt-3 max-w-3xl text-[var(--color-ink-soft)]">
-        {plan.tagline} Hoy no te cobramos: tu cuenta se crea y el pago se activa más adelante.
+        {plan.tagline}{' '}
+        {s.payments
+          ? 'Al crear tu cuenta pagas el primer mes con tarjeta y empezamos a preparar todo.'
+          : 'Hoy no te cobramos: tu cuenta se crea y el pago se activa más adelante.'}
       </p>
 
       <div className={`mt-6 grid gap-6 ${s.loadingOffer ? 'opacity-70' : ''} lg:grid-cols-[1fr_1.2fr]`}>
@@ -1521,6 +1532,8 @@ const WAITING = ['pendiente', 'en_proceso', 'esperando_vps', 'error']
 
 function DoneCard({ done, name, email, className }) {
   const [jobs, setJobs] = useState(done.provisioning ?? [])
+  // Pay before we prepare: the account's setup waits for this payment.
+  const [paid, setPaid] = useState(!done.checkout?.payment_required)
   const [push, setPush] = useState('off') // off | asking | on | denied | unavailable
   // Follows the setup until nothing is on its way: every 4 s for two
   // minutes, then every 15 s (an ERP takes a few minutes), up to 45 min.
@@ -1548,7 +1561,7 @@ function DoneCard({ done, name, email, className }) {
       stop = true
       clearTimeout(timer)
     }
-  }, [])
+  }, [paid])
   useEffect(() => {
     pushState()
       .then(setPush)
@@ -1577,7 +1590,12 @@ function DoneCard({ done, name, email, className }) {
               ¡Bienvenido a bordo{first ? ', ' : ''}
               <span className="text-[var(--window-teal)]">{first}</span>!
             </h1>
-            <p className="mt-4 text-lg leading-snug">Tu panel ya está listo. Esto es lo que AndRho está preparando para {done.account.company_name}:</p>
+            {!paid && <PayStep done={done} onPaid={() => setPaid(true)} />}
+            <p className="mt-4 text-lg leading-snug">
+              {paid
+                ? `Tu panel ya está listo. Esto es lo que AndRho está preparando para ${done.account.company_name}:`
+                : `Esto es lo que preparamos para ${done.account.company_name} en cuanto se confirme tu pago:`}
+            </p>
             {jobs.length > 0 ? (
               <ul className="mt-6 grid gap-2">
                 {jobs.map((j) => (
@@ -1625,6 +1643,7 @@ function DoneCard({ done, name, email, className }) {
                 Tu plan: {formatQ(done.checkout.quote.total)} al mes
                 {done.checkout.quote.setupTotal ? ` y ${formatQ(done.checkout.quote.setupTotal)} una vez por la construcción de tu sitio` : ''}.
                 {done.checkout.payment_skipped ? ' Hoy no te cobramos; te avisamos antes de activar el pago.' : ''}
+                {done.checkout.payment_required && !paid ? ' Si prefieres pagar después, tu cuenta queda guardada: entra a tu panel, Configuración → Tu pago.' : ''}
               </p>
             )}
             {done.uploads?.length > 0 && (

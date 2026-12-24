@@ -125,6 +125,7 @@ export const JOB_STATUS = {
   esperando_vps: 'Preparando el servidor',
   esperando_meta: 'Esperando a Meta',
   esperando_cliente: 'Te toca conectarlo',
+  esperando_pago: 'Esperando tu pago',
   error: 'Se reintentará',
 }
 
