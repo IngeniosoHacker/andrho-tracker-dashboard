@@ -90,3 +90,37 @@ export async function apiGetAuth(path) {
     return null
   }
 }
+
+// Where a fresh session goes. The team that operates in the ERP (editor and
+// viewer: cashiers, warehouse, staff) lands straight on Odoo's home, logged
+// in (POST /erp/sso); owners and admins, and anyone whose ERP isn't ready,
+// go to the dashboard. They can always open andrho.com/dashboard.
+const OPERATIONAL_ROLES = ['editor', 'viewer']
+
+function tokenRole(token) {
+  try {
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')
+    return JSON.parse(atob(part)).role || ''
+  } catch {
+    return ''
+  }
+}
+
+export async function goAfterLogin(tokens) {
+  const dashboard = '/dashboard/'
+  if (!OPERATIONAL_ROLES.includes(tokenRole(tokens?.access_token || ''))) {
+    window.location.href = dashboard
+    return
+  }
+  try {
+    const res = await fetch(`${API_URL}/erp/sso`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tokens.access_token}` },
+      body: '{}',
+    })
+    const data = res.ok ? await res.json() : null
+    window.location.href = data?.url || dashboard
+  } catch {
+    window.location.href = dashboard
+  }
+}
