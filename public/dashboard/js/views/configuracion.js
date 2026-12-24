@@ -9,6 +9,7 @@ async function refreshMe() {
   window.dispatchEvent(new Event('andrho:refresh-me'));
 }
 import { kitCard, wireKit } from './kit.js';
+import { loadBilling, billingCard, wireBilling, resumeReturnedPayment } from '../payments.js';
 import { loadWhatsAppBusiness, whatsappBusinessCard, wireWhatsAppBusiness } from './whatsapp_business.js';
 
 const formatQ = (n) => `Q${Number(n || 0).toLocaleString('en-US')}`;
@@ -154,20 +155,25 @@ function whatsappCard(wa) {
 
 async function render(el) {
   el.innerHTML = '<p class="loading-state">cargando…</p>';
-  const [usersData, planData, erp, prov, biz, catalog, siteData, kitData] = await Promise.all([
+  // Back from paying on Recurrente's own page (?pago=ok): confirm first.
+  if ((await resumeReturnedPayment())?.paid) await refreshMe();
+  const [usersData, planData, erp, prov, biz, catalog, siteData, kitData, billing] = await Promise.all([
     andrhoApi('/account/users'), andrhoApi('/account/plan'),
     andrhoApi('/erp/status').catch(() => ({ connected: false })),
     andrhoApi('/account/provisioning').catch(() => ({ jobs: [], tasks: [] })),
     andrhoApi('/account/business-type').catch(() => null),
     andrhoApiFetch('/plans').catch(() => ({ plans: [] })),
     andrhoApi('/account/site').catch(() => ({ site: null })),
-    andrhoApi('/account/assets').catch(() => null)
+    andrhoApi('/account/assets').catch(() => null),
+    loadBilling()
   ]);
   const [wa, waBiz] = await Promise.all([andrhoApi('/account/me/whatsapp').catch(() => null), loadWhatsAppBusiness()]);
   const canManageTeam = roleAtLeast('admin');
   const isOwner = roleAtLeast('owner');
 
   el.innerHTML = `
+    ${billingCard(billing, isOwner)}
+
     <div class="card">
       <div class="section-head">
         <h2 style="margin:0">Tu equipo</h2>
@@ -295,6 +301,7 @@ async function render(el) {
   };
 
   wireKit(el, kitData, () => render(el));
+  wireBilling(el, async () => { await refreshMe(); render(el); });
   wireWhatsAppBusiness(el, () => render(el));
 
   const waLink = el.querySelector('#waLink');

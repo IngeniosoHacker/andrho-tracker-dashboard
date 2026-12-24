@@ -90,7 +90,8 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com'],
       imgSrc: ["'self'", 'data:', 'blob:', ...FACEBOOK],
-      frameSrc: ["'self'", ...FACEBOOK],
+      // Recurrente's checkout, inside Configuración (public/dashboard/js/payments.js).
+      frameSrc: ["'self'", ...FACEBOOK, 'https://app.recurrente.com'],
       connectSrc: ["'self'", TRACKER_ORIGIN, ...(andrhoApiOrigin ? [andrhoApiOrigin] : []), ...FACEBOOK, 'https://graph.facebook.com']
     }
   },
