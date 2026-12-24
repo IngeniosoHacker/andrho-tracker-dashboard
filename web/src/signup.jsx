@@ -37,6 +37,10 @@ import {
   MIN_DESCRIPTION,
   applyDescription,
   defaultModules,
+  addonsForModules,
+  extrasPrice,
+  SITE_ADDONS,
+  PRICED_MODULES,
   describeBusiness,
   loadDraft,
   prefillAccount,
@@ -209,7 +213,7 @@ function PaletteEditor({ kit, setKit, busy, source }) {
 
 // One package per plan. Galaxy is dark and labelled; the smaller ones
 // list, crossed out, what stays behind. The price is the catalog's.
-function PackageCard({ pkg, selected, onSelect, overBudget }) {
+function PackageCard({ pkg, selected, onSelect, overBudget, extras }) {
   const hero = pkg.recommended
   return (
     <button
@@ -236,6 +240,12 @@ function PackageCard({ pkg, selected, onSelect, overBudget }) {
         {formatQ(pkg.price)}
         <span className={`text-sm font-normal ${hero ? 'text-white/60' : 'text-[var(--color-muted)]'}`}>/mes</span>
       </span>
+      {extras?.monthly > 0 && (
+        <span className={`mt-1 block text-sm font-semibold ${hero ? 'text-[var(--mint)]' : 'text-[var(--violet-deep)]'}`}>
+          Con tus módulos: {formatQ(pkg.price + extras.monthly)}/mes
+          {extras.once > 0 && <span className="block font-normal">+ {formatQ(extras.once)} una vez</span>}
+        </span>
+      )}
       <span className={`mt-1 text-sm ${hero ? 'text-white/70' : 'text-[var(--color-ink-soft)]'}`}>{pkg.tagline}</span>
       {overBudget && (
         <span className="mt-2 inline-block w-fit rounded-full bg-[var(--violet)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--violet-deep)]">
@@ -293,7 +303,8 @@ function SignupPage() {
   // package card. andrho-api prices it and checks it again at signup.
   // Card payments on (GET /plans): the signup ends paying the plan, and
   // AndRho prepares the account once it's paid.
-  const payments = usePricing().payments_enabled === true
+  const pricing = usePricing()
+  const payments = pricing.payments_enabled === true
   const [code, setCode] = useState(() => (new URLSearchParams(window.location.search).get('codigo') || draft?.code || '').trim().toUpperCase())
   // POST /plans/quote for the plan and add-ons: { key, data }.
   const [offer, setOffer] = useState(null)
@@ -332,6 +343,7 @@ function SignupPage() {
   const pkg = pkgs.find((p) => p.key === plan)
   const limit = pkg?.module_limit ?? -1
   const chosen = modules ?? (pkg ? defaultModules(pkg) : [])
+  const extras = extrasPrice(addons, pricing)
   const needsWhatsApp = chosen.includes('whatsapp')
 
   useEffect(() => {
@@ -411,7 +423,10 @@ function SignupPage() {
     // business can sustain, internal/afford) and its modules.
     if (data.recommended) setPlan(data.recommended)
     setModules(null)
-    setAddons({})
+    // The suggested modules that cost apart from the plan (the website,
+    // Creators) come with their add-on: the price shown is the real one.
+    const picked = (data.packages ?? []).find((p) => p.key === (data.recommended || plan))
+    setAddons(picked ? addonsForModules(defaultModules(picked), {}) : {})
     return next
   }
 
@@ -508,7 +523,8 @@ function SignupPage() {
     if (key === plan) return
     setPlan(key)
     setModules(null)
-    setAddons({})
+    const picked = pkgs.find((p) => p.key === key)
+    setAddons(picked ? addonsForModules(defaultModules(picked), {}) : {})
   }
 
   // An add-on on or off (qty 1), or its quantity (0 = off).
@@ -519,11 +535,36 @@ function SignupPage() {
       else delete next[featureId]
       return next
     })
+    // Creators picked (or dropped) here: its module too.
+    if (featureId === 'creator_task') {
+      if (qty > 0 && !chosen.includes('creators')) setModules([...chosen, 'creators'])
+      if (qty <= 0 && chosen.includes('creators')) setModules(chosen.filter((k) => k !== 'creators'))
+    }
   }
+
 
   function toggleModule(key) {
     const list = chosen.includes(key) ? chosen.filter((k) => k !== key) : limit >= 0 && chosen.length >= limit ? chosen : [...chosen, key]
+    pickModules(list)
+  }
+
+  // The website level ('' = none), with its module.
+  function setSite(featureId) {
+    setAddons((a) => {
+      const next = { ...a }
+      for (const id of SITE_ADDONS) delete next[id]
+      if (featureId) next[featureId] = 1
+      return next
+    })
+    const has = chosen.includes('sitio_web')
+    if (featureId && !has) setModules([...chosen, 'sitio_web'])
+    if (!featureId && has) setModules(chosen.filter((k) => k !== 'sitio_web'))
+  }
+
+  // A set of modules, and the add-ons the priced ones bring.
+  function pickModules(list) {
     setModules(list)
+    setAddons((a) => addonsForModules(list, a))
   }
 
   async function onLogo(e) {
@@ -691,7 +732,7 @@ function SignupPage() {
                         screen={screen}
                         step={step}
                         headingRef={headingRef}
-                        state={{ path, setPath, answers, setAnswers, description, setDescription, analysis, pkgs, plan, pickPlan, chosen, limit, toggleModule, brand, setBrand, logo, setLogo, onLogo, account, setAccount, needsWhatsApp, prefilled: extracted?.prefilled ?? [], offer: offer?.key === offerKey ? offer.data : offer?.data, loadingOffer: offer?.key !== offerKey, addons, setAddon, code, setCode, payments, next, kit, setKit, pickColors, paletteBusy, brandImages, addBrandImages, removeBrandImage, dataFiles, setDataFiles, addDataFiles, setTeam, setAccess }}
+                        state={{ path, setPath, answers, setAnswers, description, setDescription, analysis, pkgs, plan, pickPlan, chosen, limit, toggleModule, pickModules, extras, pricing, pkg, brand, setBrand, logo, setLogo, onLogo, account, setAccount, needsWhatsApp, prefilled: extracted?.prefilled ?? [], offer: offer?.key === offerKey ? offer.data : offer?.data, loadingOffer: offer?.key !== offerKey, addons, setAddon, setSite, code, setCode, payments, next, kit, setKit, pickColors, paletteBusy, brandImages, addBrandImages, removeBrandImage, dataFiles, setDataFiles, addDataFiles, setTeam, setAccess }}
                         onSubmitKey={next}
                       />
                       {error && (
@@ -851,6 +892,21 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
 
   if (screen === 'packages') {
     const best = s.analysis?.data
+    const suggested = (best?.needs ?? []).map((m) => m.key)
+    const onlyPlan = !s.chosen.some((k) => PRICED_MODULES.includes(k))
+    const allSuggested = suggested.length > 0 && suggested.every((k) => s.chosen.includes(k))
+    // What a priced module adds (its list price), for its card.
+    const moduleCost = (key) => {
+      if (key === 'sitio_web') {
+        const l = (s.pricing.site_levels ?? [])[0]
+        return l ? `+${formatQ(l.monthly)}/mes · ${formatQ(l.setup)} una vez` : ''
+      }
+      if (key === 'creators') {
+        const a = (s.pricing.addons ?? []).find((x) => x.feature_id === 'creator_task')
+        return a ? `+${formatQ(a.price)}/mes` : ''
+      }
+      return 'Incluido'
+    }
     return (
       <>
         {title('Tu nave, en cinco tamaños')}
@@ -870,6 +926,7 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
               selected={s.plan === p.key}
               onSelect={() => s.pickPlan(p.key)}
               overBudget={best?.affordability?.budget && best.affordability.plans?.some((x) => x.id === p.key && !x.fits)}
+              extras={s.extras}
             />
           ))}
         </div>
@@ -877,8 +934,27 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
           <fieldset className="mt-8">
             <legend className="font-display text-xl font-bold">Los módulos de tu paquete</legend>
             <p className="mt-1 text-sm text-[var(--color-muted)]">
-              Quita lo que no quieras{s.limit >= 0 ? ` (hasta ${s.limit} en este paquete)` : ''}. {s.chosen.length} elegidos.
+              Te marcamos todo lo que te sugerimos; quita lo que no quieras{s.limit >= 0 ? ` (hasta ${s.limit} en este paquete)` : ''}. {s.chosen.length} elegidos.
+              {' '}El precio se actualiza al marcar o desmarcar.
             </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                className={onlyPlan ? 'btn-solid !h-9 !px-4 text-sm' : 'btn-outline !h-9 !px-4 text-sm'}
+                aria-pressed={onlyPlan}
+                onClick={() => s.pickModules(s.chosen.filter((k) => !PRICED_MODULES.includes(k)))}
+              >
+                Solo lo que incluye el plan
+              </button>
+              <button
+                type="button"
+                className={allSuggested ? 'btn-solid !h-9 !px-4 text-sm' : 'btn-outline !h-9 !px-4 text-sm'}
+                aria-pressed={allSuggested}
+                onClick={() => s.pickModules((best?.needs ?? []).map((m) => m.key).filter((k, i, a) => a.indexOf(k) === i && (s.limit < 0 || i < s.limit)))}
+              >
+                Todo lo sugerido
+              </button>
+            </div>
             <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {(best?.needs ?? []).map((m) => {
                 const on = s.chosen.includes(m.key)
@@ -902,8 +978,13 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
                     >
                       {on && <Check />}
                     </span>
-                    <span>
-                      <span className="block font-semibold">{m.name}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-baseline justify-between gap-x-2 font-semibold">
+                        {m.name}
+                        <span className={`font-mono text-[11px] font-semibold ${PRICED_MODULES.includes(m.key) ? 'text-[var(--violet-deep)]' : 'text-[var(--window-teal)]'}`}>
+                          {moduleCost(m.key)}
+                        </span>
+                      </span>
                       <span className="text-[var(--color-muted)]">
                         {full ? 'Disponible en un paquete mayor.' : (best?.module_reasons?.[m.key] ?? m.description)}
                       </span>
@@ -912,6 +993,19 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
                 )
               })}
             </div>
+            {s.pkg && (
+              <p role="status" className="mt-4 rounded-xl border border-[var(--window-line)] bg-white/90 px-4 py-3 text-sm">
+                <span className="font-semibold">
+                  {s.pkg.name} con lo que marcaste: {formatQ(s.pkg.price + s.extras.monthly)}/mes
+                </span>
+                {s.extras.once > 0 && <span className="font-semibold"> + {formatQ(s.extras.once)} una vez</span>}
+                <span className="block text-[var(--color-muted)]">
+                  Plan {formatQ(s.pkg.price)}
+                  {s.extras.lines.map((l) => ` · ${l.label} +${formatQ(l.monthly)}/mes${l.once ? ` (${formatQ(l.once)} su construcción)` : ''}`).join('')}
+                  {s.extras.lines.length ? '' : ' · todo lo marcado viene en el plan'}
+                </span>
+              </p>
+            )}
           </fieldset>
         )}
       </>
@@ -1218,7 +1312,7 @@ function Extras({ s, title }) {
               </li>
             ))}
           </ul>
-          <SiteChooser options={o.site_options ?? []} addons={s.addons} setAddon={s.setAddon} />
+          <SiteChooser options={o.site_options ?? []} addons={s.addons} setSite={s.setSite} />
         </section>
 
         <section aria-labelledby="interesar">
@@ -1448,14 +1542,11 @@ function CodeField({ s, error, applied }) {
 // The website: its own product. Building it is charged once and its upkeep
 // joins the monthly total; En órbita includes it with a store (pro costs the
 // difference) and Galaxy includes pro. Options and prices: POST /plans/quote.
-function SiteChooser({ options, addons, setAddon }) {
+function SiteChooser({ options, addons, setSite }) {
   if (!options.length) return null
   const included = options.find((o) => o.included)
   const chosen = options.find((o) => !o.included && addons[o.feature_id])
-  const pick = (featureId) => {
-    for (const o of options) if (!o.included && addons[o.feature_id]) setAddon(o.feature_id, 0)
-    if (featureId) setAddon(featureId, 1)
-  }
+  const pick = (featureId) => setSite(featureId)
   return (
     <fieldset className="mt-4 rounded-xl border border-[var(--window-line)] px-4 py-3 text-sm">
       <legend className="px-1 font-semibold">Tu sitio web</legend>

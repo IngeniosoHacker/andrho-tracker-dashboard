@@ -4,6 +4,11 @@
 // analysis on andrho-api (POST /insights/:section: extraction, statistics,
 // AI translation), which also files new suggestions.
 import { andrhoApi, esc, fmtDate, roleAtLeast, openDrawer, chart, cssVar } from './core.js';
+import { findNav } from './nav.js';
+
+// Inicio shows every section's suggestions, each with where it's from.
+const ALL_SECTIONS = new Set(['inicio']);
+const sectionName = (key) => (findNav(key) || {}).label || key;
 
 const panel = () => document.getElementById('insights');
 
@@ -88,7 +93,7 @@ async function renderSuggestions(section, my) {
   let list, plan;
   try {
     [list, plan] = await Promise.all([
-      andrhoApi(`/suggestions?section=${encodeURIComponent(section)}`),
+      andrhoApi(ALL_SECTIONS.has(section) ? '/suggestions' : `/suggestions?section=${encodeURIComponent(section)}`),
       andrhoApi('/account/plan')
     ]);
   } catch (err) {
@@ -101,7 +106,12 @@ async function renderSuggestions(section, my) {
 
   // Open suggestions first: those are the ones waiting for an answer.
   const order = { sugerida: 0, aceptada_en_proceso: 1, terminada: 2, rechazada: 3 };
-  const suggestions = (list.suggestions || []).slice().sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+  const all = ALL_SECTIONS.has(section);
+  // On Inicio the same idea can come from its own reading and from its
+  // section's: show it once.
+  const seen = new Set();
+  const suggestions = (list.suggestions || []).filter((s) => !all || (!seen.has(s.title) && seen.add(s.title)))
+    .sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
   const quota = plan.suggestions_quota;
   const canAct = roleAtLeast('editor');
 
@@ -116,7 +126,7 @@ async function renderSuggestions(section, my) {
         <p class="suggestion-body">${esc(s.body)}</p>
         ${assignmentLine(s)}
         ${s.report ? `<p class="suggestion-report">${esc(s.report)}</p>` : ''}
-        <p class="hint">${fmtDate(s.created_at)}
+        <p class="hint">${all && s.section && s.section !== section ? `<a href="#/${esc(s.section)}">${esc(sectionName(s.section))}</a> · ` : ''}${fmtDate(s.created_at)}
           ${s.explain ? ` · <button type="button" class="link-btn" data-why="${esc(s.id)}">¿Por qué?</button>` : ''}</p>
         ${canAct ? `
           <div class="suggestion-actions" data-id="${esc(s.id)}">
@@ -125,7 +135,7 @@ async function renderSuggestions(section, my) {
             ${s.status === 'sugerida' || s.status === 'aceptada_en_proceso' ? '<button type="button" class="danger" data-status="rechazada">Rechazar</button>' : ''}
           </div>` : ''}
       </article>
-    `).join('') : '<p class="empty-state">Sin sugerencias para esta sección todavía.</p>'}
+    `).join('') : `<p class="empty-state">${all ? 'Sin sugerencias todavía. Cuando AndRho lea tus secciones, aquí verás todas juntas.' : 'Sin sugerencias para esta sección todavía.'}</p>`}
   `;
 
   box.querySelectorAll('[data-why]').forEach((btn) => btn.addEventListener('click', () => {

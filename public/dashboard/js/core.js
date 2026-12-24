@@ -207,6 +207,32 @@ export function sourceBadge(type) {
 }
 
 // Honest "nothing here yet" card: what's missing and what fills it.
+// lockedCard: a tab that isn't on yet. What it does and how to turn it on
+// (actions: buttons/links HTML), instead of empty data.
+const LOCK_ART = `
+  <svg viewBox="0 0 120 84" aria-hidden="true" class="locked-art">
+    <rect x="6" y="8" width="108" height="70" rx="9" fill="var(--bg-elevated)" stroke="var(--border)" stroke-width="2"/>
+    <rect x="6" y="8" width="108" height="14" rx="9" fill="var(--mint)" opacity=".25"/>
+    <rect x="18" y="52" width="12" height="16" rx="3" fill="var(--accent-human)" opacity=".35"/>
+    <rect x="36" y="42" width="12" height="26" rx="3" fill="var(--accent-human)" opacity=".5"/>
+    <rect x="54" y="34" width="12" height="34" rx="3" fill="var(--accent-ai)" opacity=".55"/>
+    <circle cx="92" cy="50" r="15" fill="var(--bg-elevated)" stroke="var(--accent-violet)" stroke-width="2"/>
+    <rect x="85" y="48" width="14" height="11" rx="2.5" fill="var(--accent-violet)"/>
+    <path d="M88 48v-3a4 4 0 0 1 8 0v3" fill="none" stroke="var(--accent-violet)" stroke-width="2"/>
+  </svg>`;
+export function lockedCard({ eyebrow, title, body, actions = '' }) {
+  return `
+    <div class="card locked-card">
+      ${LOCK_ART}
+      <div>
+        <p class="eyebrow" style="margin:0 0 6px">🔒 ${esc(eyebrow)}</p>
+        <h2>${esc(title)}</h2>
+        <p class="hint">${esc(body)}</p>
+        ${actions}
+      </div>
+    </div>`;
+}
+
 export function emptyState(title, body, icon) {
   return `
     <div class="card empty-card">

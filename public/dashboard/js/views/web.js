@@ -11,7 +11,7 @@ import {
 import { renderArticles } from './articles.js';
 import { renderKeywords, renderRanks, renderCompetition, renderAudit } from './seo.js';
 import { openPayment } from '../payments.js';
-import { roleAtLeast } from '../core.js';
+import { roleAtLeast, lockedCard } from '../core.js';
 
 const TRACKER_SCRIPT_ORIGIN = 'https://webtracker-production-b8d7.up.railway.app';
 
@@ -44,6 +44,26 @@ const RENDER = {
   minijuego: renderGame,
   articulos: renderArticles
 };
+
+// What each tab does, shown instead of data while there is no site.
+const TAB_INFO = {
+  resumen: ['Todo tu sitio de un vistazo', 'Visitas, visitantes únicos, cuánto se quedan y de dónde llegan: personas, Google o asistentes de IA.'],
+  sesiones: ['Cada visita, paso a paso', 'El recorrido de cada persona por tu sitio: por dónde entró, qué vio, hasta dónde bajó y dónde se fue.'],
+  paginas: ['Tus páginas que más funcionan', 'Qué páginas se ven más, cuánto tiempo las leen y en cuáles la gente se va.'],
+  trafico: ['De dónde llegan tus visitas', 'Google, redes sociales, enlaces o directo, y qué canal te trae a quienes compran.'],
+  keywords: ['Lo que buscan para encontrarte', 'Las búsquedas de Google con las que te encuentran y las que te conviene ganar.'],
+  posiciones: ['Tu lugar en Google', 'En qué posición sales para cada búsqueda importante y cómo cambia con el tiempo.'],
+  competencia: ['Quién te gana en Google', 'Los negocios que salen antes que tú en tus búsquedas y qué hacen distinto.'],
+  auditoria: ['Revisión técnica de tu sitio', 'Velocidad, títulos, enlaces rotos y todo lo que Google revisa, con qué arreglar primero.'],
+  geografia: ['Desde dónde te visitan', 'Países y ciudades de tus visitas, para saber a dónde llegar con tus anuncios y envíos.'],
+  ia: ['Visibilidad en asistentes de IA', 'Cuándo ChatGPT, Gemini o Perplexity leen tu sitio y cuántas visitas te mandan.'],
+  minijuego: ['Un juego que regala descuentos', 'Un minijuego en tu sitio: tus visitas juegan, ganan un descuento y vuelven a comprar.'],
+  articulos: ['Artículos que te traen clientes', 'Escribe o sube artículos de blog y mide cuánto los leen, con qué búsquedas llegan y si venden.']
+};
+
+// The site's state for this view: locked (no site bought and the tracker
+// has nothing) shows what each tab does and how to unlock it.
+let webState = { locked: false, held: false, site: null, options: [] };
 
 let sessionsPage = { limit: 25, offset: 0, total: 0 };
 let panelEl = null;
@@ -180,7 +200,7 @@ async function renderOverview(panel) {
 async function renderSiteCard(panel) {
   let d;
   try { d = await andrhoApi('/account/site'); } catch { return; }
-  if (!d || !d.site) return;
+  if (!d || !d.site || d.site.status === 'offered') return;
   const s = d.site;
   const live = s.status === 'publicado';
   const card = document.createElement('div');
@@ -587,7 +607,24 @@ function showTab(key) {
     t.setAttribute('aria-selected', t.dataset.tab === key);
   });
   setSubRoute('web', key === 'resumen' ? '' : key);
+  if (webState.locked) { lockedTab(panelEl, key); return Promise.resolve(); }
   return withPanel(panelEl, RENDER[key]);
+}
+
+// A tab while there's no site: what it does, and how to unlock it.
+function lockedTab(panel, key) {
+  const [title, body] = TAB_INFO[key] || TAB_INFO.resumen;
+  const owner = roleAtLeast('owner');
+  panel.innerHTML = lockedCard({ eyebrow: 'Se activa con tu sitio web', title, body,
+    actions: owner ? `<button type="button" class="primary-btn" data-unlock>${webState.held ? 'Pagar la construcción' : 'Desbloquear: crear mi sitio'}</button>`
+      : '<p class="hint">El dueño de la cuenta puede crear el sitio.</p>' });
+  panel.querySelector('[data-unlock]')?.addEventListener('click', () => {
+    const hero = document.getElementById('siteEmpty');
+    if (webState.held) return hero.querySelector('[data-pay-site]')?.click();
+    hero.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    hero.querySelector('.plan-grid')?.classList.add('flash');
+    setTimeout(() => hero.querySelector('.plan-grid')?.classList.remove('flash'), 1200);
+  });
 }
 
 // No site yet (the signup didn't pick one): an illustration and the
@@ -617,23 +654,41 @@ const SITE_ART = `
     <g transform="translate(176 104) rotate(-35)"><rect x="-5" y="-2" width="10" height="34" rx="5" fill="var(--accent-violet)"/><path d="M-5 30h10l-5 9z" fill="var(--accent-ai)"/></g>
   </svg>`;
 
-async function siteEmptyCard(el, rerender) {
-  let site = null, jobs = [], loose = [];
+// loadWebState: is there a site (bought), is its construction waiting
+// for its payment, and does the tracker see visits (a site of their own)?
+async function loadWebState() {
+  let site = null, options = [], jobs = [], sessions = 0;
   try {
-    const [s, p] = await Promise.all([andrhoApi('/account/site'), andrhoApi('/account/provisioning').catch(() => ({ jobs: [] }))]);
-    site = s.site;
-    loose = s.options || [];
+    const [st, p, o] = await Promise.all([
+      andrhoApi('/account/site'),
+      andrhoApi('/account/provisioning').catch(() => ({ jobs: [] })),
+      siteApi('/overview').catch(() => null)
+    ]);
+    site = st.site;
+    options = (site && site.options) || st.options || [];
     jobs = p.jobs || [];
-  } catch { return; }
-  if (site && site.status !== 'offered') return;
+    sessions = Number(o && o.totals && o.totals.total_sessions) || 0;
+  } catch { return { locked: false, held: false, site: null, options: [] }; }
+  const bought = site && site.status !== 'offered';
   const held = jobs.some((j) => j.kind === 'website' && j.status === 'esperando_pago');
+  return { locked: !bought && sessions === 0, held, site, options };
+}
+
+function siteEmptyCard(el, rerender) {
+  const { site, held } = webState;
   const owner = roleAtLeast('owner');
-  const options = ((site && site.options) || loose).filter((o) => !o.included);
+  const options = webState.options.filter((o) => !o.included);
   const q = (n) => `Q${Number(n || 0).toLocaleString('en-US')}`;
   const card = document.createElement('div');
   card.className = 'card site-empty';
   card.innerHTML = `
-    ${SITE_ART}
+    <div class="site-empty-side">
+      ${SITE_ART}
+      <p class="client-id">ID de cliente: <code class="mono">${esc(siteId())}</code>
+        <button type="button" class="help-q" data-id-help aria-expanded="false" aria-label="¿Para qué sirve tu ID de cliente?">?</button></p>
+      <p class="hint client-id-help" data-id-text hidden>Es el identificador de tu negocio en AndRho. Si ya tienes un sitio web propio, instala el rastreador con este ID y aquí verás tus visitas sin comprar uno.
+        <button type="button" class="link-btn" data-tracker>Ver cómo instalarlo</button></p>
+    </div>
     <div>
       <h2>${held ? 'Tu sitio web está por empezar' : 'Todavía no tienes sitio web'}</h2>
       <p class="hint">${held
@@ -656,6 +711,13 @@ async function siteEmptyCard(el, rerender) {
   const err = card.querySelector('[data-site-error]');
   const fail = (e) => { err.textContent = e.message || 'No pudimos crear tu sitio.'; err.hidden = false; };
   card.querySelector('[data-pay-site]')?.addEventListener('click', () => openPayment('setup', rerender));
+  const help = card.querySelector('[data-id-help]');
+  help.addEventListener('click', () => {
+    const t = card.querySelector('[data-id-text]');
+    t.hidden = !t.hidden;
+    help.setAttribute('aria-expanded', String(!t.hidden));
+  });
+  card.querySelector('[data-tracker]').addEventListener('click', openTrackerDrawer);
   card.querySelectorAll('[data-create-site]').forEach((btn) => btn.addEventListener('click', async () => {
     btn.disabled = true;
     err.hidden = true;
@@ -675,11 +737,13 @@ export default {
   hint: 'lo que mide el rastreador de AndRho en tu sitio',
   async render(el, route) {
     sessionsPage = { limit: 25, offset: 0, total: 0 };
+    el.innerHTML = '<p class="loading-state">cargando…</p>';
+    webState = await loadWebState();
     el.innerHTML = `<div id="siteEmpty"></div>${tabStrip('webTabs', TABS, 'resumen')}<div class="panel" id="webPanel"></div>`;
     panelEl = el.querySelector('#webPanel');
     wireTabs(el.querySelector('#webTabs'), showTab);
     const self = this;
-    siteEmptyCard(el.querySelector('#siteEmpty'), () => withPanel(el, (p) => self.render(p, route)));
+    if (webState.locked) siteEmptyCard(el.querySelector('#siteEmpty'), () => self.render(el, route));
     await showTab(route.sub);
   },
   onSubRoute(sub) { return showTab(sub); }
