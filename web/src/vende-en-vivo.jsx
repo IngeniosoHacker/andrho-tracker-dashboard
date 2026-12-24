@@ -58,7 +58,6 @@ function Page() {
         <article className="mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/15 bg-[var(--window-bg)] text-[var(--color-ink)] shadow-[0_40px_120px_-30px_rgba(0,0,0,0.75)]">
           <header className="grid items-center gap-8 bg-white/45 p-6 sm:p-10 md:grid-cols-[1.25fr_1fr] lg:p-14">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">Venta en vivo por Facebook</p>
               <h1 className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
                 Haz tu live. AndRho aparta, confirma y arma tus envíos.
               </h1>
@@ -127,7 +126,7 @@ function Page() {
             <section className="border-t border-[var(--window-line)] px-6 py-12 sm:px-10 lg:px-14">
               <div className="grid gap-6 md:grid-cols-[1fr_1.2fr] md:items-center">
                 <div>
-                  <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">Plan {plan.name}</p>
+                  <p className="text-lg font-bold">Plan {plan.name}</p>
                   <p className="mt-2 text-5xl font-extrabold tracking-tight">
                     {money(plan.price)}
                     <span className="text-lg font-semibold text-[var(--color-ink-soft)]"> /mes</span>

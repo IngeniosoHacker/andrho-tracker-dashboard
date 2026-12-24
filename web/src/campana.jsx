@@ -65,7 +65,6 @@ function Page({ c }) {
       <main className="relative z-10 space-y-8 px-3 pb-20 pt-4 sm:px-6 md:pt-[100px]">
         <header className={`${CARD} grid items-center gap-6 bg-[var(--window-bg)] p-6 text-[var(--color-ink)] sm:p-10 md:grid-cols-[1.3fr_1fr] lg:p-14`}>
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">{c.eyebrow}</p>
             <h1 className="mt-4 text-4xl font-extrabold leading-[1] tracking-[-0.04em] sm:text-5xl lg:text-6xl">{c.title}</h1>
             <p className="mt-5 text-lg leading-relaxed text-[var(--color-ink-soft)]">{c.sub}</p>
             <a href={signup} className="mt-7 inline-flex h-12 items-center rounded-[0.6rem] bg-[var(--color-ink)] px-6 font-bold text-white hover:opacity-90">

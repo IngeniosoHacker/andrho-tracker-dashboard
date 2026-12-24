@@ -345,7 +345,6 @@ ${LANDING_FACEBOOK ? STEPS_REDES.map((x) => `      <li><strong>${esc(x.title)}:<
     <p>WhatsApp: <a href="${SITE.whatsapp}">${esc(SITE.phone)}</a> · Instagram: <a href="${SITE.instagram}">${esc(SITE.instagramHandle)}</a></p>
   </section>
 <footer>
-    <p>${esc(LEGAL.tradeName)} es un establecimiento de ${esc(LEGAL.owner)} · NIT ${esc(LEGAL.nit)} · ${esc(LEGAL.address)} · Teléfono ${esc(LEGAL.phone)}</p>
     <p><a href="/privacidad/">Política de privacidad</a> · <a href="/terminos/">Términos de servicio</a> · <a href="/eliminar-datos/">Eliminación de datos</a></p>
   </footer>
 </main>`

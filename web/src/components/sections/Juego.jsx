@@ -418,8 +418,7 @@ export default function Juego() {
       {phase === 'start' && (
         <div className="absolute inset-0 flex items-center justify-center px-6 pt-16 text-center text-white">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.3em] text-white/60">Modo desvío de emergencia</p>
-            <h2 id="juego-title" className="mt-4 font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+            <h2 id="juego-title" className="font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Despeja la ruta.
             </h2>
             <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/70">

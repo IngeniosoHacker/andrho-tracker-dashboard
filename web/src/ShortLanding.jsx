@@ -86,10 +86,8 @@ export default function ShortLanding() {
 
       <main className="mx-auto max-w-3xl px-4 pb-20 sm:px-6">
         <section aria-labelledby="interes-title" className="pt-12 sm:pt-16">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[var(--color-ink-soft)]">
-            {eyebrow}
-          </p>
-          <h1 id="interes-title" className="mt-3 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+          <p className="text-lg font-semibold text-[var(--color-ink-soft)]">{eyebrow}</p>
+          <h1 id="interes-title" className="mt-2 font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
             Así que sí te interesa.
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-[var(--color-ink-soft)]">{lead}</p>

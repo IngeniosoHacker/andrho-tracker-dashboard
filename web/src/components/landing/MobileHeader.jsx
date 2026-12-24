@@ -4,8 +4,8 @@ import Logo from '../ui/Logo.jsx'
 // The phone's bar: one line (logo, Continuar, menu), solid, and the page
 // starts below it, so it never covers a section. The menu opens the links.
 const LINKS = [
-  ['#relajate', 'Tu negocio en redes'], ['#en-vivo', 'Ventas en vivo'], ['#pedidos', 'Pedidos por WhatsApp'],
-  ['#precios', 'Precios'], ['#adapta', 'Qué incluye'], ['#creators', 'Creators'],
+  ['#que-necesitas', 'Qué hace AndRho'], ['#redes', 'Vende por redes'], ['#incluye', 'Qué incluye'],
+  ['#precios', 'Precios'], ['#como-funciona', 'Cómo funciona'], ['#preguntas', 'Preguntas frecuentes'],
 ]
 
 export default function MobileHeader({ base = '', className = '' }) {

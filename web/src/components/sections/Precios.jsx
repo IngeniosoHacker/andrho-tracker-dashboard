@@ -26,7 +26,7 @@ export default function Precios() {
       <h2 id="precios-title" className="max-w-4xl text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] sm:text-5xl xl:text-6xl">
         {redes ? 'Vende por redes desde' : 'Desde'} <span className="text-[var(--window-teal)]">{money((redes ?? plans[0]).price)}</span> al mes.
       </h2>
-      <p className="mt-3 max-w-3xl text-sm leading-snug text-[var(--color-ink-soft)] sm:text-lg">
+      <p className="mt-3 max-w-3xl text-base leading-snug text-[var(--color-ink-soft)] sm:text-lg">
         {redes && 'Sin comisión por venta. '}
         Toca un plan para ver todo lo que trae. Al registrarte te decimos cuál puedes sostener.
       </p>
@@ -44,7 +44,7 @@ export default function Precios() {
               className={`relative rounded-2xl transition-colors ${isOpen ? 'price-card-open sm:col-span-2 lg:col-span-1 lg:rounded-b-none' : 'price-card bg-white/70'} ${featured && !isOpen ? 'ring-2 ring-[var(--window-teal)]' : ''} ${isOpen ? 'ring-2 ring-[var(--color-ink)]' : ''}`}
             >
               {featured && (
-                <span className="absolute -top-2.5 right-4 hidden rounded-full bg-[var(--window-teal)] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--night)] lg:inline">
+                <span className="absolute -top-3 right-4 hidden rounded-full bg-[var(--window-teal)] px-2.5 py-0.5 text-sm font-bold text-[var(--night)] lg:inline">
                   Equilibrado
                 </span>
               )}
@@ -56,15 +56,16 @@ export default function Precios() {
               >
                 <div className="flex items-baseline gap-2 lg:block">
                   <h3 className="text-lg font-extrabold tracking-tight lg:text-2xl">{plan.name}</h3>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-ink-soft)]">{plan.label}</p>
+                  <p className="text-sm font-semibold text-[var(--color-ink-soft)]">{plan.label}</p>
                 </div>
                 <p className="lg:mt-2">
                   <span className="text-xl font-extrabold tracking-tight lg:text-3xl">{money(plan.price)}</span>
                   <span className="text-sm text-[var(--color-ink-soft)]"> /mes</span>
                 </p>
                 <AnnualBadge plan={plan} months={annualMonths} />
+                <Capacity plan={plan} />
                 <p className="mt-1 hidden text-sm leading-snug text-[var(--color-ink-soft)] lg:block">{plan.tagline}</p>
-                <ul className="mt-3 hidden space-y-1 border-t border-[var(--window-line)] pt-3 text-[13px] leading-snug lg:block">
+                <ul className="mt-3 hidden space-y-1 border-t border-[var(--window-line)] pt-3 text-[15px] leading-snug lg:block">
                   {short.slice(0, SHOWN).map((item) => (
                     <li key={item} className="flex gap-1.5">
                       <span aria-hidden="true" className="text-[var(--window-teal)]">✓</span>
@@ -72,8 +73,8 @@ export default function Precios() {
                     </li>
                   ))}
                 </ul>
-                <span className="col-span-2 mt-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--window-teal)] lg:mt-auto lg:pt-3">
-                  {isOpen ? 'Cerrar ▴' : extra > 0 ? `Ver todo (+${extra}) ▾` : 'Ver todo ▾'}
+                <span className="col-span-2 mt-1 text-sm font-bold text-[var(--window-teal)] lg:mt-auto lg:pt-3">
+                  {isOpen ? 'Cerrar ▴' : extra > 0 ? `Ver todo lo que trae (+${extra}) ▾` : 'Ver todo ▾'}
                 </span>
               </button>
               {/* Phones and tablets: the card itself grows. */}
@@ -122,10 +123,10 @@ function PlanDetail({ plan, plans, sites }) {
     <div className="plan-grow grid gap-5 border-t border-[var(--window-line)] pt-4 lg:grid-cols-[1fr_1.4fr] lg:gap-8 lg:border-0 lg:pt-0">
       <div>
         <p className="text-sm leading-snug text-[var(--color-ink-soft)] lg:hidden">{plan.tagline}</p>
-        <h4 className="mt-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)] lg:mt-0">
+        <h4 className="mt-2 text-base font-bold lg:mt-0">
           Todo lo que trae {plan.name}
         </h4>
-        <ul className="mt-2 grid gap-1 text-[13px] leading-snug sm:grid-cols-2 lg:grid-cols-1">
+        <ul className="mt-2 grid gap-1 text-[15px] leading-snug sm:grid-cols-2 lg:grid-cols-1">
           {plan.includes.map((item) => (
             <li key={item} className="flex gap-1.5">
               <span aria-hidden="true" className="text-[var(--window-teal)]">✓</span>
@@ -135,7 +136,7 @@ function PlanDetail({ plan, plans, sites }) {
         </ul>
       </div>
       <div>
-        <h4 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--color-ink-soft)]">
+        <h4 className="text-base font-bold">
           Tu sitio web con {plan.name}
         </h4>
         <ul className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -144,7 +145,7 @@ function PlanDetail({ plan, plans, sites }) {
             return (
               <li
                 key={level.id}
-                className={`rounded-xl border p-3 text-[13px] leading-snug ${state === 'included' ? 'border-[var(--window-teal)] bg-[var(--window-teal)]/10' : 'border-[var(--window-line)]'} ${state === 'covered' ? 'opacity-50' : ''}`}
+                className={`rounded-xl border p-3 text-[15px] leading-snug ${state === 'included' ? 'border-[var(--window-teal)] bg-[var(--window-teal)]/10' : 'border-[var(--window-line)]'} ${state === 'covered' ? 'opacity-50' : ''}`}
               >
                 <p className="font-extrabold">{kind.name}</p>
                 {state === 'included' && <p className="mt-1 font-bold text-[var(--window-teal)]">Incluido: construcción y mantenimiento</p>}
@@ -168,7 +169,7 @@ function PlanDetail({ plan, plans, sites }) {
             )
           })}
         </ul>
-        <p className="mt-2 text-[12px] leading-snug text-[var(--color-ink-soft)]">
+        <p className="mt-2 text-sm leading-snug text-[var(--color-ink-soft)]">
           {includedSiteRank(plan)
             ? 'Puedes subir a un sitio más completo cuando quieras.'
             : 'Este plan no trae sitio: lo agregas cuando quieras, en cualquiera de los tres tipos.'}
@@ -199,9 +200,9 @@ function SiteKinds({ plans, sites }) {
             <li key={level.id} className="flex flex-col rounded-2xl bg-white/70 px-4 py-3 lg:p-5">
               <div className="flex items-baseline justify-between gap-3">
                 <h4 className="text-lg font-extrabold tracking-tight">{kind.name}</h4>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--color-ink-soft)]">Tipo {i + 1}</span>
+                <span className="text-sm text-[var(--color-ink-soft)]">Tipo {i + 1}</span>
               </div>
-              <ul className="mt-2 space-y-1 text-[13px] leading-snug">
+              <ul className="mt-2 space-y-1 text-[15px] leading-snug">
                 {kind.adds.map((item) => (
                   <li key={item} className="flex gap-1.5">
                     <span aria-hidden="true" className="text-[var(--window-teal)]">✓</span>
@@ -209,7 +210,7 @@ function SiteKinds({ plans, sites }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 border-t border-[var(--window-line)] pt-2 text-[13px] leading-snug lg:mt-auto">
+              <p className="mt-3 border-t border-[var(--window-line)] pt-2 text-[15px] leading-snug lg:mt-auto">
                 <strong>{money(level.setup)}</strong> una vez + <strong>{money(level.monthly)}/mes</strong>
                 <span className="block text-[var(--color-ink-soft)]">
                   {inPlan ? `Incluido en ${inPlan.name}, o súmalo a cualquier plan` : 'Súmalo a cualquier plan'}
@@ -221,6 +222,20 @@ function SiteKinds({ plans, sites }) {
       </ul>
     </section>
   )
+}
+
+// The capacity that sets a plan apart, in one line (phones and tablets,
+// where the closed card doesn't list its "includes").
+function Capacity({ plan }) {
+  const c = plan.capabilities ?? {}
+  if (!c.branches) return null
+  const n = (x) => Number(x).toLocaleString('en-US')
+  const parts = [
+    `${n(c.branches)} ${c.branches === 1 ? 'sucursal' : 'sucursales'}`,
+    c.digital_orders ? `${n(c.digital_orders)} pedidos` : null,
+    c.dte ? `${n(c.dte)} facturas al mes` : null,
+  ].filter(Boolean)
+  return <p className="col-span-2 mt-1.5 text-base text-[var(--color-ink-soft)] lg:hidden">{parts.join(' · ')}</p>
 }
 
 // What every plan has, once: the plans differ only in capacity.
@@ -237,8 +252,8 @@ function AllIncluded() {
 // Every card says what the yearly payment costs (months charged for 12).
 function AnnualBadge({ plan, months }) {
   return (
-    <span className="col-span-2 mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-[var(--window-teal)] px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[var(--night)]">
-      Anual: {money(plan.price * months)} · {12 - months} mes gratis
+    <span className="col-span-2 mt-1.5 inline-flex w-fit items-center gap-1 rounded-full bg-[var(--window-teal)] px-2.5 py-0.5 text-sm font-semibold text-[var(--night)]">
+      Pago anual: {money(plan.price * months)}
     </span>
   )
 }
@@ -258,20 +273,20 @@ function Complementos({ addons, overage }) {
       </p>
       <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {addons.map((a) => (
-          <li key={a.feature_id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white/70 px-4 py-3 text-[13px] leading-snug">
+          <li key={a.feature_id} className="flex items-baseline justify-between gap-3 rounded-2xl bg-white/70 px-4 py-3 text-[15px] leading-snug">
             <span>
               <strong className="block text-sm">{a.label}</strong>
               <span className="text-[var(--color-ink-soft)]">{a.detail}</span>
             </span>
             <span className="shrink-0 text-right">
               <strong className="text-base">{money(a.price)}</strong>
-              <span className="block text-[11px] text-[var(--color-ink-soft)]">al mes</span>
+              <span className="block text-sm text-[var(--color-ink-soft)]">al mes</span>
             </span>
           </li>
         ))}
       </ul>
       {overage && (
-        <p className="mt-2 text-[12px] leading-snug text-[var(--color-ink-soft)]">
+        <p className="mt-2 text-sm leading-snug text-[var(--color-ink-soft)]">
           ¿Te pasas de tus facturas o pedidos? Tus ventas nunca se detienen: la factura FEL extra cuesta Q
           {(overage.dte_cents / 100).toFixed(2)} y los pedidos van en paquetes de {overage.orders_pack} por{' '}
           {money(overage.orders_price)}.
