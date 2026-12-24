@@ -1165,9 +1165,9 @@ function Body({ screen, step, headingRef, state: s, onSubmitKey }) {
 }
 
 // "Te puede interesar" (after picking a plan): what the plan includes, the
-// next plan's features as add-ons (locked until picked), the two ways to
-// unlock them and the monthly total. Every number comes from POST
-// /plans/quote; "Continuar" is the deck's button.
+// complementos (capacity or someone's hours, the same on every plan), the
+// cap that says when the next plan is better, and the monthly total. Every
+// number comes from POST /plans/quote; "Continuar" is the deck's button.
 function Extras({ s, title }) {
   const o = s.offer
   if (!o) {
@@ -1181,7 +1181,7 @@ function Extras({ s, title }) {
     )
   }
   const { plan, next_plan: next, features, quote, discount: d } = o
-  // The next plan's add-ons (the site is its own product, below).
+  // The complementos (the site is its own product, below).
   const stepLines = quote.addons.filter((a) => !a.featureId.startsWith('sitio_'))
   const picked = stepLines.length > 0
   const stepTotal = stepLines.reduce((t, a) => t + a.price, 0)
@@ -1211,12 +1211,15 @@ function Extras({ s, title }) {
         </section>
 
         <section aria-labelledby="interesar">
-          {next ? (
+          {features.length > 0 ? (
             <>
               <h2 id="interesar" className="font-display text-lg font-bold">
                 Te puede interesar
               </h2>
-              <p className="mt-1 text-sm text-[var(--color-muted)]">Lo que suma {next.name}. Agrégalo suelto o desbloquea todo con el plan.</p>
+              <p className="mt-1 text-sm text-[var(--color-muted)]">
+                Todo el software ya viene en {plan.name}. Suma capacidad o trabajo de personas cuando lo necesites
+                {next ? `; si lo extra llega a lo que cuesta ${next.name}, te conviene el plan.` : '.'}
+              </p>
               <ul className="mt-3 grid gap-2">
                 {features.map((f) => {
                   const qty = s.addons[f.featureId] ?? 0
@@ -1240,7 +1243,6 @@ function Extras({ s, title }) {
                       />
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2 font-semibold">
-                          {!on && <LockIcon className="h-3.5 w-3.5 opacity-60" />}
                           {f.label}
                           {f.needed && (
                             <span className="rounded-full bg-[var(--mint)]/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-black">Lo pediste</span>
@@ -1276,18 +1278,22 @@ function Extras({ s, title }) {
                 })}
               </ul>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <button type="button" className="btn-solid" onClick={() => s.pickPlan(next.id)}>
-                  Desbloquear con {next.name} — {formatQ(next.price)}/mes
-                </button>
+                {next && (
+                  <button type="button" className={picked && quote.upgradeIsCheaper ? 'btn-solid' : 'btn-outline'} onClick={() => s.pickPlan(next.id)}>
+                    Pasar a {next.name} — {formatQ(next.price)}/mes
+                  </button>
+                )}
                 {picked && (
-                  <button type="button" className="btn-outline" onClick={s.next}>
-                    Desbloquear por +{formatQ(stepTotal)}
+                  <button type="button" className={quote.upgradeIsCheaper ? 'btn-outline' : 'btn-solid'} onClick={s.next}>
+                    Seguir con +{formatQ(stepTotal)} al mes
                   </button>
                 )}
               </div>
-              {picked && quote.upgradeIsCheaper && (
+              {next && picked && quote.upgradeIsCheaper && (
                 <p role="status" className="mt-2 text-sm font-semibold text-[var(--violet-deep)]">
-                  Por {formatQ(quote.nextPlanPrice - quote.basePrice)} más tienes todo {next.name}.
+                  {quote.capped
+                    ? `Tus sucursales y pedidos extra ya valen lo mismo que ${next.name}: no te cobramos más que la diferencia, pero ${next.name} trae más.`
+                    : `Con eso ya pagas lo mismo que ${next.name}, que trae más capacidad.`}
                 </p>
               )}
             </>
@@ -1317,6 +1323,12 @@ function Extras({ s, title }) {
               <dd className="font-mono">+{formatQ(a.price)}</dd>
             </div>
           ))}
+          {quote.capped && quote.capCredit > 0 && (
+            <div className="flex justify-between gap-4 text-[var(--window-teal)]">
+              <dt>Tope: nunca pagas más que {next?.name ?? 'el plan siguiente'}</dt>
+              <dd className="font-mono">−{formatQ(quote.capCredit)}</dd>
+            </div>
+          )}
           {d && d.monthly_off > 0 && (
             <div className="flex justify-between gap-4 text-[var(--window-teal)]">
               <dt>
@@ -1333,6 +1345,12 @@ function Extras({ s, title }) {
             <div className="flex justify-between gap-4 text-[var(--color-ink-soft)]">
               <dt>Después</dt>
               <dd className="font-mono">{formatQ(quote.total)}</dd>
+            </div>
+          )}
+          {!d && quote.annualTotal > 0 && (
+            <div className="flex justify-between gap-4 text-[var(--color-ink-soft)]">
+              <dt>O pago anual: 12 meses por {Math.round(quote.annualTotal / quote.total)}</dt>
+              <dd className="font-mono">{formatQ(quote.annualTotal)}/año</dd>
             </div>
           )}
           {(quote.setup ?? []).map((a) => (

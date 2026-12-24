@@ -39,7 +39,7 @@ export default {
     this.el = el;
     const st = await andrhoApi('/workforce/status');
     if (!st.available) {
-      el.innerHTML = emptyState('Personal en obra viene en los planes En órbita y Galaxy',
+      el.innerHTML = emptyState('Personal en obra viene en todos los planes',
         'Tus supervisores dan de alta al personal y reportan cuadrillas por WhatsApp, sin computadora. <a href="#/configuracion">Ver planes</a>', '🦺');
       return;
     }

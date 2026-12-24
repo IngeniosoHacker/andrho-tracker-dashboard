@@ -12,7 +12,7 @@ import { INITIAL_ANSWERS, STEPS, buildSubmission } from './survey.js'
 // Then, in both, the brand (essence, logo), and only once everything is
 // known, the suggestion: POST /analyzer/suggest blends the rules' ranking of
 // modules with Claude's, into one package per plan of the catalog (Base,
-// Plataforma, Despegue, En órbita, Galaxy) whose modules can be unchecked
+// Despegue, En órbita, Galaxy) whose modules can be unchecked
 // (none can exceed the plan's limit). Then "Te puede interesar": POST
 // /plans/quote says what the plan includes, what the next one adds and the
 // price with the add-ons picked. Last, the boarding pass (pre-filled from

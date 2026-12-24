@@ -121,14 +121,14 @@ function featuresCard(canEdit) {
         <div class="plan-card ${live.enabled ? 'plan-card-active' : ''}" style="text-align:left">
           <p class="plan-card-name" style="margin:0 0 4px">Venta en vivo</p>
           <p class="hint" style="margin:0 0 12px">Lives de Facebook: aparta con el primer comentario, confirma por Messenger y arma tus envíos.</p>
-          ${!live.available ? '<p class="hint" style="margin:0">Viene desde el plan Plataforma.</p>'
+          ${!live.available ? '<p class="hint" style="margin:0">Viene en todos los planes: revisa tu plan en Tu pago.</p>'
             : canEdit ? `<button type="button" class="copy-btn" data-feature="live_sale" data-enabled="${live.enabled ? '0' : '1'}">${live.enabled ? 'Apagar' : 'Activar'}</button>`
             : `<p class="hint" style="margin:0">${live.enabled ? 'Activada' : 'Apagada'}</p>`}
         </div>
         <div class="plan-card ${wf.enabled ? 'plan-card-active' : ''}" style="text-align:left">
           <p class="plan-card-name" style="margin:0 0 4px">Personal en obra</p>
           <p class="hint" style="margin:0 0 12px">Tus supervisores dan de alta al personal y reportan cuadrillas por WhatsApp, desde la obra.</p>
-          ${!wf.available ? '<p class="hint" style="margin:0">Viene en los planes En órbita y Galaxy.</p>'
+          ${!wf.available ? '<p class="hint" style="margin:0">Viene en todos los planes: revisa tu plan en Tu pago.</p>'
             : canEdit ? `<button type="button" class="copy-btn" data-feature="workforce" data-enabled="${wf.enabled ? '0' : '1'}">${wf.enabled ? 'Apagar' : 'Activar'}</button>`
             : `<p class="hint" style="margin:0">${wf.enabled ? 'Activado' : 'Apagado'}</p>`}
         </div>

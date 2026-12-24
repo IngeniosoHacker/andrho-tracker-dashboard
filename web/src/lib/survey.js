@@ -130,12 +130,11 @@ const PLAN_RANK = { basico: 0, crecer: 1, todo: 2 }
 // the plans' prices and come from andrho-api (GET /plans "budgets", ctx);
 // this copy is only for when the catalog can't be read.
 export const FALLBACK_BUDGETS = [
-  { id: 'hasta_120', label: 'Menos de Q120' },
-  { id: '120_349', label: 'De Q120 a Q348' },
-  { id: '349_750', label: 'De Q349 a Q749' },
-  { id: '750_1200', label: 'De Q750 a Q1,199' },
-  { id: '1200_2990', label: 'De Q1,200 a Q2,989' },
-  { id: 'desde_2990', label: 'Q2,990 o más' },
+  { id: 'hasta_249', label: 'Menos de Q249' },
+  { id: '249_499', label: 'De Q249 a Q498' },
+  { id: '499_899', label: 'De Q499 a Q898' },
+  { id: '899_1799', label: 'De Q899 a Q1,798' },
+  { id: 'desde_1799', label: 'Q1,799 o más' },
 ]
 
 const SATISFACTION = [

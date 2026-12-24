@@ -86,7 +86,7 @@ export default function MobileLanding() {
 
         <Section id="precios" dark={false}>
           <h2 id="precios-m" className={H2}>Vende por redes desde <span className="text-[var(--window-teal)]">{money(social.price)}</span> al mes.</h2>
-          <p className={`${BODY} text-[var(--color-ink-soft)]`}>Facebook, Instagram y venta en vivo desde {social.name}, sin comisión por venta.</p>
+          <p className={`${BODY} text-[var(--color-ink-soft)]`}>{social === plans[0] ? 'Todo el software en todos los planes: Facebook, Instagram, venta en vivo y pedidos por WhatsApp' : `Facebook, Instagram y venta en vivo desde ${social.name}`}, sin comisión por venta.</p>
           <ul className="mt-7 space-y-3">
             {plans.map((p) => (
               <li key={p.id} className={`rounded-2xl bg-white p-5 ${p.id === HIGHLIGHT ? 'ring-2 ring-[var(--window-teal)]' : ''}`}>

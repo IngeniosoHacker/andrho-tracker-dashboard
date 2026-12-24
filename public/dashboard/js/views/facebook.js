@@ -44,7 +44,7 @@ export default {
     this.el = el;
     if (!hasFeature('facebook')) {
       // Base: locked, with what it does and the plan that includes it.
-      el.innerHTML = `<div class="card">${emptyState('Facebook e Instagram, desde el plan Plataforma',
+      el.innerHTML = `<div class="card">${emptyState('Facebook e Instagram vienen en todos los planes',
         'AndRho te dice qué publicar y cuándo, publica en tu página e Instagram cuando lo apruebas, mantiene tu catálogo de Meta al día con tu ERP, te prepara anuncios de Marketplace y te ayuda a vender en vivo.', '🔒')}
         <p style="text-align:center"><a class="primary-btn" href="#/configuracion">Ver planes</a></p></div>`;
       return;
