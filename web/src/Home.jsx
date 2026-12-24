@@ -1,20 +1,24 @@
-import { createRef, useEffect, useState } from 'react'
+import { createRef, useEffect, useRef, useState } from 'react'
 import SiteHeader from './components/landing/SiteHeader.jsx'
 import MobileHeader from './components/landing/MobileHeader.jsx'
 import PixelStarfield from './components/ui/PixelStarfield.jsx'
 import Hero from './components/sections/Hero.jsx'
+import HeroMorph from './components/landing/HeroMorph.jsx'
+import useScrollProgress from './lib/useScrollProgress.js'
+import { easeInOutCubic, seg } from './lib/motion.js'
 import Precios from './components/sections/Precios.jsx'
 import Juego from './components/sections/Juego.jsx'
 import Progreso from './components/sections/Progreso.jsx'
 import Articulos from './components/sections/Articulos.jsx'
 import Footer from './components/sections/Footer.jsx'
 import { CREATOR_TERMS, FLOW, LANDING_FACEBOOK, SITE } from './lib/seo.js'
-import { NAV_LINKS } from './lib/landing.js'
+import { MORPH_LENGTH, NAV_LINKS } from './lib/landing.js'
 import { money, usePricing } from './lib/pricing.js'
 import { redes } from './lib/assets.js'
 
-// The home page, for customers: the hero (as approved, never changes) and
-// then every section in plain flow, each one a screen at most, dense and
+// The home page, for customers: the hero (as approved, never changes; on
+// desktop it folds into the navbar, HeroMorph.jsx) and then every section
+// in plain flow, each one a screen at most, dense and
 // scannable. "¿Qué necesitas?" sends each visitor straight to what they
 // came for; the bar always shows where they are. One responsive page for
 // desktop and phones (body text never under 16px on a phone).
@@ -77,10 +81,18 @@ function Section({ id, light = false, aliases = [], title, lead, children, class
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`relative z-10 scroll-mt-32 px-5 py-12 sm:px-8 md:scroll-mt-24 lg:px-10 lg:py-20 ${light ? 'bg-[var(--window-bg)] text-[var(--color-ink)]' : 'glass-scope text-white'} ${className}`}
+      className={`relative z-10 scroll-mt-32 px-5 py-14 sm:px-8 md:scroll-mt-24 lg:px-10 lg:py-24 ${light ? 'bg-[var(--window-bg)] text-[var(--color-ink)]' : 'glass-scope text-white'} ${className}`}
     >
+      {/* Light sections fade in and out of the night sky instead of
+          cutting it with a hard edge. */}
+      {light && (
+        <>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-12 h-12 bg-gradient-to-b from-transparent to-[var(--window-bg)] lg:-top-20 lg:h-20" />
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-12 h-12 bg-gradient-to-b from-[var(--window-bg)] to-transparent lg:-bottom-20 lg:h-20" />
+        </>
+      )}
       {aliases.map((a) => <Alias key={a} id={a} />)}
-      <div className="mx-auto max-w-6xl">
+      <div className="reveal mx-auto max-w-6xl">
         <h2 id={`${id}-title`} className={H2}>{title}</h2>
         {lead && <p className={`${LEAD} ${light ? 'text-[var(--color-ink-soft)]' : 'text-white/80'}`}>{lead}</p>}
         {children}
@@ -111,6 +123,26 @@ function useActiveSection(ids) {
 }
 
 const SECTION_IDS = NAV_LINKS.map((l) => l.id)
+
+// Sections rise and fade in as they enter the screen (index.css .reveal),
+// once; with reduced motion they're simply there.
+function useReveal() {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('in')
+            io.unobserve(e.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
+    )
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+}
 
 // md and up (the phone gets accordions and swipeable rows instead).
 function useWide() {
@@ -159,25 +191,45 @@ const SWIPE_ITEM = 'w-[84%] shrink-0 snap-start md:w-auto'
 export default function Home() {
   const [wordRefs] = useState(() => ({ relajate: createRef(), precios: createRef(), adapta: createRef() }))
   const [titleRef] = useState(() => createRef())
+  const [navRefs] = useState(() => ({
+    logo: createRef(),
+    wordmark: createRef(),
+    links: Object.fromEntries(NAV_LINKS.map((l) => [l.id, createRef()])),
+  }))
+  const stageRef = useRef(null)
   const active = useActiveSection(SECTION_IDS)
   const wide = useWide()
+  useReveal()
+  const t = useScrollProgress(stageRef, MORPH_LENGTH)
+  // Desktop: the hero's fold (0 → 1) and the sky going from the hero's
+  // white to the night. A phone keeps the hero still under its own bar.
+  const morph = wide ? Math.max(0, t / MORPH_LENGTH) : Infinity
+  const sky = wide ? easeInOutCubic(seg(morph, 0.2, 0.8)) : 1
   const { plans } = usePricing()
   const from = plans[0]
 
   return (
     <div className="antialiased">
-      <PixelStarfield mix={1} />
+      <PixelStarfield mix={sky} />
       <div className="hidden md:block">
-        <SiteHeader activeId={active} />
+        <SiteHeader morph={morph} activeId={morph >= 1 ? active : null} refs={navRefs} />
       </div>
       <MobileHeader className="md:hidden" />
       <SectionChips active={active} />
 
       <main>
-        {/* The hero, exactly as approved (static: nothing flies anymore). */}
-        <div id="top" className="relative z-10 h-[calc(100svh-4rem)] min-h-[560px] bg-white md:h-[100svh] md:min-h-[680px]">
-          <Hero morph={0} titleRef={titleRef} wordRefs={wordRefs} />
-        </div>
+        {/* The hero, exactly as approved. Desktop: it folds into the bar
+            and the sections start rising during the fold (pulled up by
+            MORPH_LENGTH), so the page never shows an empty screen. */}
+        {wide ? (
+          <HeroMorph morph={morph} stageRef={stageRef} navRefs={navRefs} />
+        ) : (
+          <div id="top" className="relative z-10 h-[calc(100svh-4rem)] min-h-[560px] bg-white">
+            <Hero morph={0} titleRef={titleRef} wordRefs={wordRefs} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-16 h-16 bg-gradient-to-b from-white to-transparent" />
+          </div>
+        )}
+        <div style={wide ? { marginTop: `${-MORPH_LENGTH * 100}vh` } : undefined}>
 
         <Section
           id="que-necesitas"
@@ -267,8 +319,8 @@ export default function Home() {
           </p>
         </Section>
 
-        <section id="precios" aria-labelledby="precios-title" className="glass-scope relative z-10 scroll-mt-32 text-white md:scroll-mt-24">
-          <div className="mx-auto max-w-[83rem] border-y border-white/10 bg-white/[0.04] backdrop-blur-xl lg:rounded-3xl lg:border">
+        <section id="precios" aria-labelledby="precios-title" className="glass-scope relative z-10 scroll-mt-32 py-6 text-white md:scroll-mt-24 lg:py-10">
+          <div className="reveal mx-auto max-w-[83rem] border-y border-white/10 bg-white/[0.04] backdrop-blur-xl lg:rounded-3xl lg:border">
             <Precios />
           </div>
         </section>
@@ -346,6 +398,10 @@ export default function Home() {
           </div>
         </Section>
 
+        </div>
+
+        {/* From the night sky into the black of the last sections. */}
+        <div aria-hidden="true" className="relative z-10 h-32 bg-gradient-to-b from-transparent to-black lg:h-48" />
         <Progreso />
         <Articulos />
         <Juego />

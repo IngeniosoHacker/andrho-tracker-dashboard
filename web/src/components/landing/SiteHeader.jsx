@@ -63,7 +63,8 @@ export default function SiteHeader({ morph = Infinity, activeId = null, refs, ba
           >
             {NAV_LINKS.map((link) => {
               const active = link.id === activeId
-              const opacity = formed ? 1 : link.fromHero ? 0 : seg(morph, 0.84, 1)
+              // Links a hero word flies into appear as the word lands.
+              const opacity = formed ? 1 : link.hero ? seg(morph, 0.86, 1) : seg(morph, 0.84, 1)
               return (
                 <li key={link.id} className={`relative ${link.wide ? 'hidden lg:block' : ''}`}>
                   <a
@@ -73,7 +74,7 @@ export default function SiteHeader({ morph = Infinity, activeId = null, refs, ba
                     className="block whitespace-nowrap text-sm font-semibold transition-colors hover:text-[var(--color-ink)]"
                     style={{
                       opacity,
-                      transform: link.fromHero || formed ? undefined : `translateY(${(1 - opacity) * 6}px)`,
+                      transform: link.hero || formed ? undefined : `translateY(${(1 - opacity) * 6}px)`,
                       color: active ? ink : 'rgba(11, 16, 32, 0.6)',
                     }}
                   >
