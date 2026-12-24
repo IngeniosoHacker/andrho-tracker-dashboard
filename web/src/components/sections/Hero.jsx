@@ -22,14 +22,6 @@ export default function Hero({ morph: t, titleRef, wordRefs }) {
       style={{ visibility: t >= 1 ? 'hidden' : 'visible' }}
     >
       <div className="mx-auto max-w-4xl text-center">
-        <a
-          href="#precios"
-          style={rest}
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-[var(--color-border-strong)] bg-white px-4 py-1.5 text-sm font-semibold text-[var(--color-ink-soft)] transition-colors hover:border-[var(--color-ink-soft)]"
-        >
-          <span aria-hidden="true" className="h-2 w-2 animate-pulse rounded-full bg-[var(--mint)]" />
-          Ya disponible · planes desde Q249 al mes
-        </a>
         <h1 className="font-display text-6xl font-bold leading-none tracking-tight text-[var(--color-ink)] sm:text-8xl lg:text-9xl">
           {/* The scramble is decorative; crawlers and screen readers get the
               real name + what it is. */}
