@@ -92,13 +92,13 @@ export function ring(s, size = 40) {
     </span>`;
 }
 
-// Opens the ERP in a new tab, logged in. The tab opens right away (inside
-// the click, so it isn't blocked) and goes to the entry URL once the API
-// signs it.
-export async function openErp() {
+// Opens the ERP in a new tab, logged in (on `next`, an /odoo/... path,
+// when given). The tab opens right away (inside the click, so it isn't
+// blocked) and goes to the entry URL once the API signs it.
+export async function openErp(next) {
   const tab = window.open('', '_blank');
   try {
-    const { url } = await andrhoApi('/erp/sso', { method: 'POST' });
+    const { url } = await andrhoApi('/erp/sso', { method: 'POST', body: JSON.stringify(next ? { next } : {}) });
     if (tab) tab.location.href = url; else window.location.href = url;
   } catch (err) {
     if (tab) tab.close();
