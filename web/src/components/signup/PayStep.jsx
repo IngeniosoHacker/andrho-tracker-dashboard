@@ -32,7 +32,12 @@ async function confirm(id) {
 // The signup's last step (pay before we prepare): Recurrente's checkout
 // inside the page (embed=true; it reports with postMessage), or in another
 // tab. The API asks Recurrente before anything starts.
+// A package with a website pays its construction right after the plan
+// (Recurrente can't charge both in one checkout). onPaid(final) after
+// each payment; final once nothing is left to pay.
 export default function PayStep({ done, onPaid }) {
+  const setupDue = (done.discount ? done.discount.setup_final : done.checkout?.quote?.setupTotal) > 0
+  const [kind, setKind] = useState('plan')
   const [state, setState] = useState('opening') // opening | ready | processing | failed | confirming | late | error
   const [msg, setMsg] = useState('')
   const [ch, setCh] = useState(null)
@@ -40,7 +45,9 @@ export default function PayStep({ done, onPaid }) {
 
   useEffect(() => {
     let alive = true
-    api('/account/billing/checkout', { kind: 'plan', return_url: `${window.location.origin}/dashboard/#/configuracion` })
+    setCh(null)
+    setState('opening')
+    api('/account/billing/checkout', { kind, return_url: `${window.location.origin}/dashboard/#/configuracion` })
       .then((r) => {
         if (!alive) return
         localStorage.setItem(PENDING, r.checkout_id)
@@ -55,7 +62,7 @@ export default function PayStep({ done, onPaid }) {
     return () => {
       alive = false
     }
-  }, [])
+  }, [kind])
 
   useEffect(() => {
     if (!ch) return
@@ -68,7 +75,9 @@ export default function PayStep({ done, onPaid }) {
         try {
           if (await confirm(ch.checkout_id)) {
             localStorage.removeItem(PENDING)
-            onPaid()
+            const last = kind === 'setup' || !setupDue
+            onPaid(last)
+            if (!last) setKind('setup')
           } else setState('late')
         } catch (err) {
           setMsg(err.message)
@@ -78,17 +87,31 @@ export default function PayStep({ done, onPaid }) {
     }
     window.addEventListener('message', onMessage)
     return () => window.removeEventListener('message', onMessage)
-  }, [ch, onPaid])
+  }, [ch, kind, setupDue, onPaid])
 
   const monthly = ch?.monthly ?? done.discount?.monthly_final ?? done.checkout?.quote?.total
+  const setup = ch?.setup ?? done.discount?.setup_final ?? done.checkout?.quote?.setupTotal
   return (
     <section aria-labelledby="pay-title" className="mt-6 rounded-2xl border border-[var(--window-teal)]/50 bg-white/80 p-4 sm:p-5">
-      <h2 id="pay-title" className="text-xl font-bold">Último paso: activa tu plan</h2>
-      <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
-        {monthly != null ? `${formatQ(monthly)} al mes` : 'Tu plan'}
-        {ch?.test ? ' (pago de prueba)' : ''}, con tu tarjeta. El cobro se repite cada mes y puedes cancelarlo cuando quieras.
-        En cuanto se confirme, empezamos a preparar tu cuenta.
-      </p>
+      {kind === 'plan' ? (
+        <>
+          <h2 id="pay-title" className="text-xl font-bold">{setupDue ? 'Paso 1 de 2: activa tu plan' : 'Último paso: activa tu plan'}</h2>
+          <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+            {monthly != null ? `${formatQ(monthly)} al mes` : 'Tu plan'}
+            {ch?.test ? ' (pago de prueba)' : ''}, con tu tarjeta. El cobro se repite cada mes y puedes cancelarlo cuando quieras.
+            En cuanto se confirme, empezamos a preparar tu cuenta.
+          </p>
+        </>
+      ) : (
+        <>
+          <p role="status" className="text-sm font-semibold text-[var(--window-teal)]">✓ Tu plan está activo: ya estamos preparando tu cuenta.</p>
+          <h2 id="pay-title" className="mt-2 text-xl font-bold">Paso 2 de 2: la construcción de tu sitio</h2>
+          <p className="mt-1 text-sm text-[var(--color-ink-soft)]">
+            {formatQ(setup)} una sola vez{ch?.test ? ' (pago de prueba)' : ''}. En cuanto se confirme, un Creator empieza tu sitio.
+            Si prefieres, págalo después desde tu panel: Configuración → Tu pago.
+          </p>
+        </>
+      )}
       {state === 'opening' && <p className="mt-4 text-sm text-[var(--color-muted)]">Abriendo el pago…</p>}
       {state === 'error' && (
         <p role="alert" className="mt-4 text-sm text-[var(--violet-deep)]">

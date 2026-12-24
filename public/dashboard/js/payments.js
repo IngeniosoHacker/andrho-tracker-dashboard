@@ -76,7 +76,7 @@ function returnURL() {
   return u.toString();
 }
 
-async function openPayment(kind, onDone, interval = 'month') {
+export async function openPayment(kind, onDone, interval = 'month') {
   const box = openDrawer(`
     <p class="eyebrow">Pago con tarjeta · Recurrente</p>
     <h1 class="drawer-title">${kind === 'setup' ? 'Construcción de tu sitio' : 'Activa tu plan'}</h1>

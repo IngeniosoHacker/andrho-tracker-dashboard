@@ -3,7 +3,7 @@
 // columns, reviews a dry run and loads it into its ERP (POST /erp/import).
 import { andrhoApi, esc, fmtNum, fmtDate, openDrawer, closeDrawer, withPanel } from '../core.js';
 
-const FIELDS = {
+export const FIELDS = {
   products: [
     ['name', 'Nombre', ['nombre', 'producto', 'descripcion', 'descripción', 'name', 'articulo', 'artículo']],
     ['code', 'Código', ['codigo', 'código', 'sku', 'code', 'referencia', 'ref']],

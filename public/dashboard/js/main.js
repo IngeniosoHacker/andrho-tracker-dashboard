@@ -136,7 +136,9 @@ async function boot() {
   const a = session.account;
   els.company.textContent = a.companyName || 'Tu empresa';
   els.user.textContent = a.displayName || a.email;
-  if (a.role) { els.role.textContent = ROLE_LABEL[a.role] || a.role; els.role.hidden = false; }
+  // The sidebar tag: the owner reads "Admin" (they administer the account); the
+  // team tables keep "Dueño" to tell them from the other admins.
+  if (a.role) { els.role.textContent = a.role === 'owner' || a.role === 'admin' ? 'Admin' : ROLE_LABEL[a.role] || a.role; els.role.hidden = false; }
 
   drawSidebar();
   if (isSupervisor()) {

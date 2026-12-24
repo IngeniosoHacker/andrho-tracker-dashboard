@@ -1534,6 +1534,9 @@ function DoneCard({ done, name, email, className }) {
   const [jobs, setJobs] = useState(done.provisioning ?? [])
   // Pay before we prepare: the account's setup waits for this payment.
   const [paid, setPaid] = useState(!done.checkout?.payment_required)
+  // Each confirmed payment follows the setup again (the plan starts the
+  // ERP; the construction, the site).
+  const [payTick, setPayTick] = useState(0)
   const [push, setPush] = useState('off') // off | asking | on | denied | unavailable
   // Follows the setup until nothing is on its way: every 4 s for two
   // minutes, then every 15 s (an ERP takes a few minutes), up to 45 min.
@@ -1561,7 +1564,7 @@ function DoneCard({ done, name, email, className }) {
       stop = true
       clearTimeout(timer)
     }
-  }, [paid])
+  }, [paid, payTick])
   useEffect(() => {
     pushState()
       .then(setPush)
@@ -1590,9 +1593,17 @@ function DoneCard({ done, name, email, className }) {
               ¡Bienvenido a bordo{first ? ', ' : ''}
               <span className="text-[var(--window-teal)]">{first}</span>!
             </h1>
-            {!paid && <PayStep done={done} onPaid={() => setPaid(true)} />}
+            {!paid && (
+              <PayStep
+                done={done}
+                onPaid={(last) => {
+                  setPayTick((t) => t + 1)
+                  if (last) setPaid(true)
+                }}
+              />
+            )}
             <p className="mt-4 text-lg leading-snug">
-              {paid
+              {paid || payTick > 0
                 ? `Tu panel ya está listo. Esto es lo que AndRho está preparando para ${done.account.company_name}:`
                 : `Esto es lo que preparamos para ${done.account.company_name} en cuanto se confirme tu pago:`}
             </p>
