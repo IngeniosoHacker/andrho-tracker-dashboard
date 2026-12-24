@@ -298,6 +298,8 @@ export default {
         </div>
       </div>
       <div class="form-actions" style="margin-top:16px">
+        ${s.status === 'ready' && roleAtLeast('editor') ? `<input type="url" class="live-url" placeholder="Enlace de tu live (opcional: AndRho lo detecta solo)" value="${esc(lv.live_url || '')}">
+          <button type="button" class="primary-btn" data-start>Ya estoy en vivo: empezar</button>` : ''}
         ${onAir && roleAtLeast('editor') ? '<button type="button" class="copy-btn" data-end>Terminar live</button>' : ''}
         ${s.status === 'done' && lv.unsold_count && roleAtLeast('editor') ? `<button type="button" class="primary-btn" data-publish>Publicar los ${lv.unsold_count} que no se vendieron</button>
           <span class="hint">Una publicación por artículo, con foto y precio: quien comente “Mío” primero se lo lleva.</span>` : ''}
@@ -305,6 +307,14 @@ export default {
       </div>`;
     const on = (sel, fn) => { const b = panel.querySelector(sel); if (b) b.addEventListener('click', fn); };
     on('[data-erp]', () => openERP(`/odoo/action-andrho_live_sale.action_live_sale/${lv.id}`));
+    // A live organized in the ERP (its Facebook tab) starts here.
+    on('[data-start]', async (e) => {
+      e.target.disabled = true;
+      try {
+        await andrhoApi(`/live/sessions/${s.id}/start`, { method: 'POST', body: JSON.stringify({ live_url: panel.querySelector('.live-url').value.trim() }) });
+        this.show('vivo');
+      } catch (err) { alert(apiMsg(err)); e.target.disabled = false; }
+    });
     on('[data-end]', async () => {
       if (!confirm('¿Terminar el live? Lo que no se vendió queda como "Sin vender".')) return;
       await andrhoApi(`/live/sessions/${s.id}/end`, { method: 'POST' }).catch((err) => alert(apiMsg(err)));
