@@ -28,6 +28,7 @@ import configuracion from './views/configuracion.js';
 import envivo from './views/envivo.js';
 import facebook from './views/facebook.js';
 import personal from './views/personal.js';
+import pausa from './views/pausa.js';
 import { setupLocate } from './locate.js';
 
 const VIEWS = { inicio, envivo, facebook, personal, web, inventario, clientes, prospectos, sucursales, usuarios, resumen, tokens, configuracion, creators, andrho, 'clientes-andrho': clientesAndrho, codigos };
@@ -52,7 +53,14 @@ function navItem(n) {
   </a>`;
 }
 
+// A failed charge past its grace: the panel shows only "Tu pago".
+const paused = () => !!session.account.billingPaused && !isStaff();
+
 function drawSidebar() {
+  if (paused()) {
+    els.nav.innerHTML = `<a class="side-link active" href="#/" aria-current="page">${ICONS.config || ''}<span>Tu pago</span></a>`;
+    return;
+  }
   if (isSupervisor()) {
     // Supervisors: only Personal (andrho-api lets them reach nothing else).
     els.nav.innerHTML = navItem(findNav('personal'));
@@ -77,6 +85,14 @@ function markActive(key) {
 
 let currentKey = null;
 async function route() {
+  if (paused()) {
+    els.title.textContent = pausa.title;
+    els.hint.textContent = pausa.hint;
+    document.title = 'Tu pago · AndRho';
+    currentKey = 'pausa';
+    await withPanel(els.view, (el) => pausa.render(el));
+    return;
+  }
   let { key, sub } = parseRoute();
   const nav = findNav(key);
   if (!VIEWS[key] || !nav || (nav.staff && !isStaff(nav.staff)) || (nav.feature && !nav.upsell && !hasFeature(nav.feature))) {
@@ -102,6 +118,19 @@ async function route() {
   const navKey = findNav(key) || {};
   if (!isSupervisor() && !(navKey.upsell && !hasFeature(navKey.feature))) loadInsights(navKey.section || key, view.title);
   await withPanel(els.view, (el) => view.render(el, { key, sub }));
+}
+
+// During the grace after a failed charge: a notice over every section.
+function showGraceNotice() {
+  const days = session.account.billingDaysLeft;
+  if (!days || paused() || isSupervisor()) return;
+  const n = document.createElement('div');
+  n.className = 'grace-notice';
+  n.setAttribute('role', 'status');
+  n.innerHTML = `<strong>El cobro de tu tarjeta no pasó.</strong>
+    Te ${days === 1 ? 'queda 1 día' : `quedan ${days} días`} para pagar sin cargo extra; después tu panel queda en pausa (tu sitio, tu ERP y tus mensajes siguen).
+    <a href="#/configuracion">Pagar ahora</a>`;
+  els.view.before(n);
 }
 
 // My status in the sidebar, and a heartbeat so the team sees who's online.
@@ -141,6 +170,19 @@ async function boot() {
   if (a.role) { els.role.textContent = a.role === 'owner' || a.role === 'admin' ? 'Admin' : ROLE_LABEL[a.role] || a.role; els.role.hidden = false; }
 
   drawSidebar();
+  showGraceNotice();
+  if (paused()) {
+    document.body.classList.add('billing-paused');
+    // Only "Tu pago": no search, insights or team status. The ERP keeps
+    // running (and its button), like the site and the buyers' messages.
+    for (const id of ['locate', 'insightsToggle', 'myStatus', 'statusDot']) {
+      const node = document.getElementById(id);
+      if (node) node.hidden = true;
+    }
+    if (!isSupervisor()) setupErpButton(document.getElementById('erpLaunch'));
+    await route();
+    return;
+  }
   if (isSupervisor()) {
     // Nothing of the ERP, the team or the insights: only their sites.
     for (const id of ['erpLaunch', 'locate', 'insightsToggle', 'myStatus', 'statusDot']) {

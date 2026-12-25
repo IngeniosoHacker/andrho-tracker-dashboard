@@ -15,6 +15,14 @@ export async function loadBilling() {
   try { return await andrhoApi('/account/billing'); } catch { return null; }
 }
 
+// The grace after a failed charge (b.grace from andrho-api billing.Grace).
+function graceText(b) {
+  const g = b.grace || {};
+  if (g.paused) return 'Tus días de gracia terminaron: paga para que tu panel vuelva completo, sin cargo extra.';
+  if (g.days_left > 0) return `Te ${g.days_left === 1 ? 'queda 1 día' : `quedan ${g.days_left} días`} para pagar sin cargo extra; después tu panel queda en pausa (tu sitio, tu ERP y tus mensajes siguen).`;
+  return 'Paga de nuevo para mantener tu plan.';
+}
+
 // The card. b = GET /account/billing.
 export function billingCard(b, isOwner) {
   if (!b || !b.status) return '';
@@ -38,7 +46,7 @@ export function billingCard(b, isOwner) {
         : `<p>${pill('Al día', 'status-terminada')} Tu plan se cobra con tarjeta cada mes: ${q(b.monthly)}${codeNote}.</p>`;
       break;
     case 'failed':
-      body = `<p>${pill('Pago pendiente', 'status-rechazada')} El último cobro de tu tarjeta no pasó. Paga de nuevo para mantener tu plan.</p>
+      body = `<p>${pill('Pago pendiente', 'status-rechazada')} El último cobro de tu tarjeta no pasó. ${graceText(b)}</p>
         <p>${payBtn('plan', `Pagar ${q(b.monthly)} al mes con tarjeta`)} ${yearly}</p>${yearlyNote}`;
       break;
     default:
