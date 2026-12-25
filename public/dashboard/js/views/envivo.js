@@ -303,10 +303,13 @@ export default {
         ${onAir && roleAtLeast('editor') ? '<button type="button" class="copy-btn" data-end>Terminar live</button>' : ''}
         ${s.status === 'done' && lv.unsold_count && roleAtLeast('editor') ? `<button type="button" class="primary-btn" data-publish>Publicar los ${lv.unsold_count} que no se vendieron</button>
           <span class="hint">Una publicación por artículo, con foto y precio: quien comente “Mío” primero se lo lleva.</span>` : ''}
+        ${s.status !== 'ready' && lv.sold_count ? '<button type="button" class="copy-btn" data-sales>Reporte de ventas (PDF)</button>' : ''}
         <button type="button" class="copy-btn" data-erp>Ver en el ERP</button>
       </div>`;
     const on = (sel, fn) => { const b = panel.querySelector(sel); if (b) b.addEventListener('click', fn); };
     on('[data-erp]', () => openERP(`/odoo/action-andrho_live_sale.action_live_sale/${lv.id}`));
+    // Each buyer with what they bought (the ERP's "Ventas del live" PDF).
+    on('[data-sales]', () => openERP(`/report/pdf/andrho_live_sale.report_live_sales/${lv.id}`));
     // A live organized in the ERP (its Facebook tab) starts here.
     on('[data-start]', async (e) => {
       e.target.disabled = true;
