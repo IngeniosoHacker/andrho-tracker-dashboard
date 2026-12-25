@@ -110,7 +110,9 @@ export default {
     const ready = { page: (this.status.pages || []).some((p) => p.selected), whatsapp: this.waConnected };
     if (info && !ready[info[0]] && !this.anyway?.[tab]) {
       const [eyebrow, actions] = NEEDS[info[0]];
-      panel.innerHTML = lockedCard({ eyebrow, title: info[1], body: info[2], actions: roleAtLeast('admin') ? actions : '<p class="hint">Un administrador de tu cuenta puede conectarlo.</p>' });
+      // WhatsApp: Meta connects only WhatsApp Business numbers (or new ones).
+      const note = info[0] === 'whatsapp' ? '¿Usas el WhatsApp normal (personal)? Pásalo gratis a la app WhatsApp Business: conservas tu número y tus chats, y luego lo conectas aquí.' : '';
+      panel.innerHTML = lockedCard({ eyebrow, title: info[1], body: info[2], note, actions: roleAtLeast('admin') ? actions : '<p class="hint">Un administrador de tu cuenta puede conectarlo.</p>' });
       panel.querySelector('[data-unlock-page]')?.addEventListener('click', () => {
         const box = this.el.querySelector('#fbSetup');
         box.scrollIntoView({ behavior: 'smooth', block: 'start' });

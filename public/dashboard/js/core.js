@@ -120,7 +120,10 @@ export async function fetchMe() {
     businessType: data.business_type || '',
     // { live_sale: { available, enabled } }: what the plan includes and
     // the business uses. Sections tied to a feature hide without it.
-    features: data.features || {}
+    features: data.features || {},
+    // A failed charge: days of grace left, or the panel paused (only "Tu pago").
+    billingPaused: !!data.billing_paused,
+    billingDaysLeft: data.billing_days_left || 0
   };
 }
 
@@ -220,14 +223,15 @@ const LOCK_ART = `
     <rect x="85" y="48" width="14" height="11" rx="2.5" fill="var(--accent-violet)"/>
     <path d="M88 48v-3a4 4 0 0 1 8 0v3" fill="none" stroke="var(--accent-violet)" stroke-width="2"/>
   </svg>`;
-export function lockedCard({ eyebrow, title, body, actions = '' }) {
+export function lockedCard({ eyebrow, title, body, note = '', actions = '' }) {
   return `
     <div class="card locked-card">
       ${LOCK_ART}
       <div>
         <p class="eyebrow" style="margin:0 0 6px">🔒 ${esc(eyebrow)}</p>
         <h2>${esc(title)}</h2>
-        <p class="hint">${esc(body)}</p>
+        <p class="hint">${esc(body)}</p>${note ? `
+        <p class="hint">${esc(note)}</p>` : ''}
         ${actions}
       </div>
     </div>`;

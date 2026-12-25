@@ -24,6 +24,23 @@ export async function loadWhatsAppBusiness() {
   try { return await andrhoApi('/whatsapp/business'); } catch { return null; }
 }
 
+// Meta can't tell us if a number is on WhatsApp (personal) or WhatsApp
+// Business, and Embedded Signup only takes Business numbers or new ones:
+// the free move to WhatsApp Business is shown up front, and opened when the
+// connection is cancelled or fails (the usual sign of a personal number).
+function personalTip() {
+  return `<details class="wa-tip" id="waPersonalTip">
+    <summary>¿Tu WhatsApp es el normal (personal)? Pásalo gratis a WhatsApp Business</summary>
+    <p>Meta solo conecta números de la app <strong>WhatsApp Business</strong> (o números nuevos). Cambiarte es gratis, conservas tu número y tus chats, y la sigues usando igual en tu celular:</p>
+    <ol>
+      <li>En WhatsApp, haz una copia de tus chats: <em>Ajustes › Chats › Copia de seguridad</em>.</li>
+      <li>Descarga <strong>WhatsApp Business</strong> (gratis) en Play Store o App Store.</li>
+      <li>Ábrela y confirma tu mismo número: te ofrece pasar tus chats.</li>
+      <li>Vuelve aquí y toca <strong>Conectar mi WhatsApp</strong>; elige conectar tu app WhatsApp Business.</li>
+    </ol>
+  </details>`;
+}
+
 export function whatsappBusinessCard(st, canEdit) {
   if (!st) return '';
   const head = '<h2>WhatsApp de tu negocio <span class="hint">tus compradores ven tu nombre y tu número, no los de AndRho</span></h2>';
@@ -36,6 +53,7 @@ export function whatsappBusinessCard(st, canEdit) {
         <p class="hint" style="margin:0 0 12px">Puedes usar un número nuevo o el que ya tienes en la app WhatsApp Business (sigue funcionando en tu celular).
           Necesitas tu cuenta de Facebook y, para los mensajes de confirmación, un método de pago en tu cuenta de WhatsApp: Meta te cobra a ti esos mensajes.</p>
         ${job}
+        ${personalTip()}
         ${!st.enabled ? '<p class="hint" style="margin:0">La conexión de WhatsApp se activa cuando Meta apruebe a AndRho. Te avisamos.</p>'
           : canEdit ? '<button type="button" class="primary-btn" id="waBizConnect">Conectar mi WhatsApp</button><p class="form-error" id="waBizError" hidden></p>'
           : '<p class="hint" style="margin:0">Pídele a un administrador de tu cuenta que lo conecte.</p>'}
@@ -134,6 +152,8 @@ export function wireWhatsAppBusiness(el, rerender) {
     } catch (e) {
       btn.disabled = false;
       btn.textContent = 'Conectar mi WhatsApp';
+      const tip = el.querySelector('#waPersonalTip');
+      if (tip) { tip.open = true; tip.classList.add('flash'); tip.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
       if (e.message === 'cancelled') return;
       err.textContent = (e.data && e.data.message) || e.message || 'No pudimos conectar tu WhatsApp.';
       err.hidden = false;
