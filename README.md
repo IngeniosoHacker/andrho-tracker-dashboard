@@ -24,6 +24,8 @@ tables (`seo_settings`, `seo_keywords`, `seo_keyword_metrics`,
 WebTracker migrates.
 this is bassically the final product interface
 
+> **¿Eres nuevo en el proyecto?** Empieza por [`docs/CONTINUAR.md`](docs/CONTINUAR.md) (cómo continuar, sin saber nada) y [`docs/PROMPTS.md`](docs/PROMPTS.md) (prompts para seguir con Claude Code).
+
 > Mapa de todo el ecosistema (oferta, planes, repositorios, infraestructura, flujos de registro, ERP, sitios y venta en vivo): [`docs/ecosistema.md`](docs/ecosistema.md).
 
 ---
